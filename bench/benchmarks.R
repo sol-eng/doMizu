@@ -332,14 +332,16 @@ for (mb in c(50, 400)) {
     cores <- cores_busy(loop, pids)
     if (!is.null(pool)) mizu::mizu_pool_stop(pool)
 
-    # memory, on fresh workers: the repeated loops above leave garbage copies
-    # behind (until R's GC runs), and under that memory pressure the OS
-    # compresses pages, which then no longer count as resident
+    # memory, on fresh workers, in their first loop with the data: the
+    # repeated loops above leave garbage copies behind (until R's GC runs),
+    # and under that memory pressure the OS compresses pages, which then no
+    # longer count as resident. And no warm-up loop: on macOS a worker that
+    # already held a copy reuses the same pages for the next one, and USS
+    # then doesn't count them.
     assign("master_shm", NULL, envir = doMizu:::the)
     invisible(gc())
     pool <- use_backend()
     idle_mb <- idle_probe()
-    invisible(loop())
     held_mb <- median(mem_probe()) - idle_mb
     if (!is.null(pool)) mizu::mizu_pool_stop(pool)
     registerDoSEQ()

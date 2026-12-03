@@ -1,9 +1,9 @@
 "size_mb","variant","first_ms","median_ms","staged_bytes","worker_private_mb","cores_busy"
-50,"doMC (fork)",25,22.76,0,3,2.37
-50,"doMizu, copied",29,30.34,52429486,2,6.88
-50,"doMizu, share = TRUE",45,8.08,14428,55,6
-50,"doMizu, share + worker_copy",56,5.22,14428,51,5.05
-400,"doMC (fork)",50,44.39,0,20,4.88
-400,"doMizu, copied",154,135.72,419431086,0,6.11
-400,"doMizu, share = TRUE",169,50.83,14428,399,7.52
-400,"doMizu, share + worker_copy",204,26.53,14428,400,7.07
+50,"doMC (fork)",27,24.12,0,3,2.3
+50,"doMizu, copied",32,30.88,52429486,52,6.74
+50,"doMizu, share = TRUE",29,8,14428,52,5.99
+50,"doMizu, share + worker_copy",59,5.14,14428,51,5.06
+400,"doMC (fork)",50,44.69,0,19,4.81
+400,"doMizu, copied",172,179.02,419431086,400,6.17
+400,"doMizu, share = TRUE",167,50.71,14428,398,7.34
+400,"doMizu, share + worker_copy",204,28.55,14428,399,6.78

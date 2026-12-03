@@ -16,8 +16,8 @@
 #    object), keeping only the most recent loop's.
 #  * On a worker, the first `[` on a mori vector materializes a private copy
 #    of the *whole* object, and `[` then still runs element-wise through
-#    ALTREP (~4 ms vs ~1.4 ms per 6 MB column; r-lib/mori#60). sum() and
-#    colSums() stay fast -> opt-in `worker_copy = TRUE`: cache a plain copy
+#    ALTREP (~4 ms vs ~1.4 ms per 6 MB column; r-lib/mori#60). sum() stays
+#    zero-copy and fast (colSums() copies too) -> opt-in `worker_copy = TRUE`: cache a plain copy
 #    (.subset() + attributes) instead of the mapping.
 
 the <- new.env(parent = emptyenv())
