@@ -259,6 +259,25 @@ ggplot2::ggplot(s[s$workload != "fine", ], ggplot2::aes(workers, speedup, colour
   theme_bench()
 ```
 
+```{r scaling-summary, include = FALSE}
+# the platform with the most workers in its sweep, for the text below
+big <- s[s$workers == max(s$workers), ]
+big_plat <- as.character(big$platform[1])
+sp <- function(backend, workload) {
+  sprintf("%.0fx", big$speedup[big$backend == backend & big$workload == workload])
+}
+```
+
+The more cores, the bigger the difference. On `r big_plat` with
+`r max(s$workers)` workers, the loop of 1 ms iterations runs
+`r sp("doMizu", "medium")` faster than sequential with doMizu, but only
+`r sp("doMC", "medium")` faster with doMC: forking `r max(s$workers)`
+processes and splitting the iterations into fixed blocks cost doMC more than
+the extra workers gain. The 50 ms loop reaches `r sp("doMizu", "coarse")` with
+doMizu and `r sp("doMC", "coarse")` with doMC; with only 64 iterations for
+`r max(s$workers)` workers, how evenly the iterations are spread starts to
+matter for both.
+
 ```{r scaling-table}
 wide <- reshape(
   s[, c("platform", "label", "backend", "workers", "speedup")],
