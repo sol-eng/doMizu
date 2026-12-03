@@ -1,0 +1,9 @@
+"size_mb","variant","first_ms","median_ms","staged_bytes","worker_private_mb","cores_busy"
+50,"doMC (fork)",62,59.25,0,1,4.05
+50,"doMizu, copied",66,73.43,52429486,50,7.02
+50,"doMizu, share = TRUE",90,14.45,14427,50,5.99
+50,"doMizu, share + worker_copy",184,11.38,14427,50,4.29
+400,"doMC (fork)",167,162.08,0,9,4.98
+400,"doMizu, copied",357,387.36,419431086,409,6.91
+400,"doMizu, share = TRUE",680,82.66,14427,409,7.52
+400,"doMizu, share + worker_copy",888,51.9,14427,409,7.04

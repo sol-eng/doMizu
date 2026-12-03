@@ -316,9 +316,10 @@ The backends get `bigmat` to the workers in different ways:
 * **doMC (fork):** each forked worker starts as a copy of the session, sharing
   its memory pages until one is written to (copy-on-write). Nothing is sent and
   nothing is copied, but every loop pays for forking.
-* **doMizu, by default:** `bigmat` is exported with the loop and written once
-  per loop into mizu's shared memory. Workers read it in place, as zero-copy
-  views. Each loop pays for writing the data again.
+* **doMizu, by default:** `bigmat` is exported with the loop: it is
+  serialized once per loop into mizu's shared memory, and each worker
+  deserializes its own copy from there. Each loop pays for writing the data
+  again, and for every worker's copy.
 * **doMizu, `share = TRUE`:** the export is shared once with
   `mori::share()` and reused while it is unchanged, so a loop sends only a
   small reference. But the first `[` on a shared vector makes each worker a
@@ -372,18 +373,20 @@ knitr::kable(
 
 How to read this:
 
-* **Memory.** The default export holds no copy in the workers, at the cost of
-  writing the data into shared memory again for every loop. `share = TRUE`
-  writes it once, but each worker ends up with a private copy anyway once the
-  loop body uses `[` on it. With `worker_copy = TRUE` those copies are made
-  deliberately, as plain vectors, which makes `[` 2--3 times faster. doMC never
-  copies the data, since the forked workers only read it.
+* **Memory.** With a loop body that subsets the data, every doMizu variant
+  ends up with one private copy of it per worker: the default export copies it
+  in every loop, `share = TRUE` copies it at the first `[`, and
+  `worker_copy = TRUE` copies it once, deliberately, as a plain vector, which
+  makes `[` 2--3 times faster. doMC never copies the data, since the forked
+  workers only read it: when memory is tight, doMC is the frugal choice.
 * **Speed.** With `share = TRUE, worker_copy = TRUE`, doMizu is the fastest of
   the four, ahead of doMC, because a loop then only sends a small reference to
   workers that are already running.
-* **Loop bodies that don't subset.** If the loop body only uses whole-vector
-  functions such as `sum()` or `colSums()`, `share = TRUE` stays zero-copy in
-  the workers too: leave `worker_copy` off.
+* **Loop bodies that don't subset.** If the loop body only uses functions
+  that read the data without copying it, such as `sum()`, `share = TRUE`
+  stays zero-copy in the workers: leave `worker_copy` off. Not every
+  whole-vector function qualifies: `colSums()`, for one, also makes each
+  worker a private copy of a shared matrix.
 
 ## Measuring
 
@@ -393,8 +396,10 @@ child processes (doMC's forks) and the mizu workers (via
 `ps::ps_cpu_times()`), divided by wall time. Private memory is each worker's
 unique set size (`ps::ps_memory_full_info()`), which excludes pages it shares
 with other processes, such as fork's copy-on-write pages and shared memory.
-Memory is measured on fresh workers, after one loop and a garbage collection,
-so that leftovers from the timing runs don't count.
+Memory is measured on fresh workers, in their first loop with the data and
+after a garbage collection, so that leftovers from the timing runs don't
+count. (On macOS, a worker that already held a copy reuses the same memory
+for the next one, and its unique set size then doesn't count it.)
 
 ## Running the benchmarks
 

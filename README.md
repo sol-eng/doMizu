@@ -86,8 +86,9 @@ Two mori behaviours (mori 0.2.2) are worth knowing about:
   ([r-lib/mori#60](https://github.com/r-lib/mori/issues/60)).
 
 `worker_copy = TRUE` works around both by making one plain copy per worker. If
-your loop body only uses whole-vector functions such as `sum()` or `colSums()`,
-leave it off: the data then stays truly zero-copy.
+your loop body only uses functions such as `sum()` that read the data without
+copying it, leave it off: the data then stays truly zero-copy. (`colSums()`
+does copy it.)
 
 ## Performance
 
@@ -96,11 +97,15 @@ Median times on an Apple M4 Pro (14 cores) with 8 workers, R 4.4.1, mizu
 
 | Loop | `%do%` | doMC | doMizu |
 |---|---|---|---|
-| 10,000 × `sqrt(i)` | 439 ms | 383 ms | 1.9 ms |
-| 2,000 × ~1 ms of work | 1,955 ms | 398 ms | 242 ms |
-| 64 × ~50 ms of work | 2,950 ms | 525 ms | 388 ms |
-| 64 × column sum of a 50 MB global matrix | | 23 ms | 5.2 ms (`share`, `worker_copy`) |
-| 64 × column sum of a 400 MB global matrix | | 44 ms | 27 ms (`share`, `worker_copy`) |
+| 10,000 × `sqrt(i)` | 419 ms | 410 ms | 2.2 ms |
+| 2,000 × ~1 ms of work | 2,088 ms | 431 ms | 271 ms |
+| 64 × ~50 ms of work | 3,239 ms | 546 ms | 439 ms |
+| 64 × column sum of a 50 MB global matrix | | 24 ms | 5.1 ms (`share`, `worker_copy`) |
+| 64 × column sum of a 400 MB global matrix | | 45 ms | 29 ms (`share`, `worker_copy`) |
+
+The gap grows with the number of cores. On a 32-core AWS c7a.8xlarge, the
+2,000 × ~1 ms loop runs 30 times faster than `%do%` with 32 doMizu workers,
+and 6 times faster with doMC, which stops gaining beyond 16 workers.
 
 Starting a mizu pool is a one-off cost, not included above. See the
 [benchmarks article](https://sol-eng.github.io/doMizu/articles/benchmarks.html)

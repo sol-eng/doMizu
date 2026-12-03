@@ -1,43 +1,43 @@
 "workload","label","backend","workers","median_ms","cores_busy"
-"fine","10,000 tiny iterations","%do% (sequential)",1,438.508,1.02
-"medium","2,000 iterations of ~1 ms","%do% (sequential)",1,1954.985,1.01
-"coarse","64 iterations of ~50 ms","%do% (sequential)",1,2949.905,1.01
-"fine","10,000 tiny iterations","doMC",1,368.918,1.02
-"fine","10,000 tiny iterations","doMizu",1,4.01,1.05
-"fine","10,000 tiny iterations","mizu_map() directly",1,0.642,1.09
-"medium","2,000 iterations of ~1 ms","doMC",1,1912.793,1.01
-"medium","2,000 iterations of ~1 ms","doMizu",1,1824.907,1.01
-"medium","2,000 iterations of ~1 ms","mizu_map() directly",1,1867.914,1.01
-"coarse","64 iterations of ~50 ms","doMC",1,2932.03,1.01
-"coarse","64 iterations of ~50 ms","doMizu",1,2950.347,1.01
-"coarse","64 iterations of ~50 ms","mizu_map() directly",1,2969.426,1.01
-"fine","10,000 tiny iterations","doMC",2,373.878,1.09
-"fine","10,000 tiny iterations","doMizu",2,3.269,1.19
-"fine","10,000 tiny iterations","mizu_map() directly",2,0.45,1.92
-"medium","2,000 iterations of ~1 ms","doMC",2,1100.988,1.9
-"medium","2,000 iterations of ~1 ms","doMizu",2,928.869,2.01
-"medium","2,000 iterations of ~1 ms","mizu_map() directly",2,950.516,2.01
-"coarse","64 iterations of ~50 ms","doMC",2,1632.393,1.94
-"coarse","64 iterations of ~50 ms","doMizu",2,1484.805,2.01
-"coarse","64 iterations of ~50 ms","mizu_map() directly",2,1521.548,2
-"fine","10,000 tiny iterations","doMC",4,396.119,1.18
-"fine","10,000 tiny iterations","doMizu",4,1.759,1.91
-"fine","10,000 tiny iterations","mizu_map() directly",4,0.299,3.22
-"medium","2,000 iterations of ~1 ms","doMC",4,682.885,3.5
-"medium","2,000 iterations of ~1 ms","doMizu",4,475.26,3.99
-"medium","2,000 iterations of ~1 ms","mizu_map() directly",4,484.652,4.01
-"coarse","64 iterations of ~50 ms","doMC",4,973.554,3.78
-"coarse","64 iterations of ~50 ms","doMizu",4,758.728,3.99
-"coarse","64 iterations of ~50 ms","mizu_map() directly",4,774.09,4.01
-"fine","10,000 tiny iterations","doMC",8,382.74,1.31
-"fine","10,000 tiny iterations","doMizu (legacy engine)",8,369.801,1.18
-"fine","10,000 tiny iterations","doMizu",8,1.898,2.41
-"fine","10,000 tiny iterations","mizu_map() directly",8,0.299,4.51
-"medium","2,000 iterations of ~1 ms","doMC",8,397.63,5.88
-"medium","2,000 iterations of ~1 ms","doMizu (legacy engine)",8,308.987,6.48
-"medium","2,000 iterations of ~1 ms","doMizu",8,242.398,7.92
-"medium","2,000 iterations of ~1 ms","mizu_map() directly",8,245.257,7.98
-"coarse","64 iterations of ~50 ms","doMC",8,524.677,7.18
-"coarse","64 iterations of ~50 ms","doMizu (legacy engine)",8,390.262,7.89
-"coarse","64 iterations of ~50 ms","doMizu",8,388.245,7.83
-"coarse","64 iterations of ~50 ms","mizu_map() directly",8,396.796,7.93
+"fine","10,000 tiny iterations","%do% (sequential)",1,418.599,1.02
+"medium","2,000 iterations of ~1 ms","%do% (sequential)",1,2088.317,1.01
+"coarse","64 iterations of ~50 ms","%do% (sequential)",1,3238.741,1.01
+"fine","10,000 tiny iterations","doMC",1,374.311,1.02
+"fine","10,000 tiny iterations","doMizu",1,4.297,1.05
+"fine","10,000 tiny iterations","mizu_map() directly",1,0.653,1.09
+"medium","2,000 iterations of ~1 ms","doMC",1,2115.487,1.02
+"medium","2,000 iterations of ~1 ms","doMizu",1,2041.587,1.02
+"medium","2,000 iterations of ~1 ms","mizu_map() directly",1,2078.921,1.02
+"coarse","64 iterations of ~50 ms","doMC",1,3263.806,1.01
+"coarse","64 iterations of ~50 ms","doMizu",1,3261.166,1.01
+"coarse","64 iterations of ~50 ms","mizu_map() directly",1,3325.827,1.01
+"fine","10,000 tiny iterations","doMC",2,391.881,1.09
+"fine","10,000 tiny iterations","doMizu",2,3.491,1.2
+"fine","10,000 tiny iterations","mizu_map() directly",2,0.466,1.93
+"medium","2,000 iterations of ~1 ms","doMC",2,1206.82,1.9
+"medium","2,000 iterations of ~1 ms","doMizu",2,1046.133,2.01
+"medium","2,000 iterations of ~1 ms","mizu_map() directly",2,1069.062,2.01
+"coarse","64 iterations of ~50 ms","doMC",2,1779.219,1.97
+"coarse","64 iterations of ~50 ms","doMizu",2,1669.01,2
+"coarse","64 iterations of ~50 ms","mizu_map() directly",2,1706.216,2.01
+"fine","10,000 tiny iterations","doMC",4,393.903,1.19
+"fine","10,000 tiny iterations","doMizu",4,2.054,1.91
+"fine","10,000 tiny iterations","mizu_map() directly",4,0.313,3.08
+"medium","2,000 iterations of ~1 ms","doMC",4,726.451,3.6
+"medium","2,000 iterations of ~1 ms","doMizu",4,535.147,4
+"medium","2,000 iterations of ~1 ms","mizu_map() directly",4,545.024,4.01
+"coarse","64 iterations of ~50 ms","doMC",4,1091.437,3.78
+"coarse","64 iterations of ~50 ms","doMizu",4,854.384,3.99
+"coarse","64 iterations of ~50 ms","mizu_map() directly",4,895.085,4.01
+"fine","10,000 tiny iterations","doMC",8,409.712,1.32
+"fine","10,000 tiny iterations","doMizu (legacy engine)",8,394.921,1.2
+"fine","10,000 tiny iterations","doMizu",8,2.181,2.36
+"fine","10,000 tiny iterations","mizu_map() directly",8,0.228,4.52
+"medium","2,000 iterations of ~1 ms","doMC",8,430.934,5.89
+"medium","2,000 iterations of ~1 ms","doMizu (legacy engine)",8,340.618,6.57
+"medium","2,000 iterations of ~1 ms","doMizu",8,270.529,7.92
+"medium","2,000 iterations of ~1 ms","mizu_map() directly",8,276.866,7.98
+"coarse","64 iterations of ~50 ms","doMC",8,546.377,7.18
+"coarse","64 iterations of ~50 ms","doMizu (legacy engine)",8,441.696,7.79
+"coarse","64 iterations of ~50 ms","doMizu",8,438.625,7.93
+"coarse","64 iterations of ~50 ms","mizu_map() directly",8,444.263,7.98
