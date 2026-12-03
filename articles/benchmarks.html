@@ -78,53 +78,70 @@ foreach, as a reference for the best a mizu pool can do.</p>
 <code>bench/benchmarks.R</code> in the package sources (see <a href="#running-the-benchmarks">Running the benchmarks</a>). They were
 measured on:</p>
 <table class="table">
+<colgroup>
+<col width="31%">
+<col width="36%">
+<col width="32%">
+</colgroup>
 <thead><tr class="header">
 <th align="left"></th>
 <th align="left">Apple M4 Pro</th>
+<th align="left">AWS c7a.8xlarge</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td align="left">CPU</td>
 <td align="left">Apple M4 Pro</td>
+<td align="left">AMD EPYC 9R14</td>
 </tr>
 <tr class="even">
 <td align="left">Cores (physical / logical)</td>
 <td align="left">14 / 14</td>
+<td align="left">32 / 32</td>
 </tr>
 <tr class="odd">
 <td align="left">OS</td>
 <td align="left">macOS 27.2.1</td>
+<td align="left">Ubuntu 24.04.5 LTS</td>
 </tr>
 <tr class="even">
 <td align="left">R</td>
 <td align="left">4.4.1 (aarch64-apple-darwin20)</td>
+<td align="left">4.4.1 (x86_64-pc-linux-gnu)</td>
 </tr>
 <tr class="odd">
 <td align="left">mizu</td>
+<td align="left">0.1.1</td>
 <td align="left">0.1.1</td>
 </tr>
 <tr class="even">
 <td align="left">mori</td>
 <td align="left">0.2.2</td>
+<td align="left">0.2.2</td>
 </tr>
 <tr class="odd">
 <td align="left">foreach</td>
+<td align="left">1.5.2</td>
 <td align="left">1.5.2</td>
 </tr>
 <tr class="even">
 <td align="left">doMC</td>
 <td align="left">1.3.8</td>
+<td align="left">1.3.8</td>
 </tr>
 <tr class="odd">
 <td align="left">Workers compared</td>
+<td align="left">8</td>
 <td align="left">8</td>
 </tr>
 <tr class="even">
 <td align="left">Pool start-up</td>
 <td align="left">0.28 s</td>
+<td align="left">0.17 s</td>
 </tr>
 <tr class="odd">
 <td align="left">Date</td>
+<td align="left">2026-12-03</td>
 <td align="left">2026-12-03</td>
 </tr>
 </tbody>
@@ -153,19 +170,21 @@ not included in the timings below.</p>
 <p><code>burn(n)</code> is a plain R loop,
 <code>for (k in seq_len(n)) s &lt;- s + sqrt(k)</code>, calibrated to
 take about 1 ms or 50 ms.</p>
-<p><img src="benchmarks_files/figure-html/loops-plot-1.png" class="r-plt" alt="Bar charts of median loop time per backend with 8 workers, one panel per loop. For 10,000 tiny iterations doMizu takes about 2 ms while doMC takes several hundred ms." width="672"></p>
+<p><img src="benchmarks_files/figure-html/loops-plot-1.png" class="r-plt" alt="Bar charts of median loop time per backend with 8 workers, one panel per loop. For 10,000 tiny iterations doMizu takes about 2 ms while doMC takes several hundred ms." width="864"></p>
 <table class="table">
 <caption>Median time per loop, and the average number of CPU cores busy
 while it runs (CPU time of the main process and all workers, divided by
 wall time).</caption>
 <colgroup>
-<col width="32%">
-<col width="28%">
-<col width="10%">
-<col width="15%">
-<col width="13%">
+<col width="16%">
+<col width="27%">
+<col width="23%">
+<col width="8%">
+<col width="12%">
+<col width="11%">
 </colgroup>
 <thead><tr class="header">
+<th align="left">Platform</th>
 <th align="left">Loop</th>
 <th align="left">Backend</th>
 <th align="right">Workers</th>
@@ -174,108 +193,243 @@ wall time).</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">10,000 tiny iterations</td>
 <td align="left">doMizu</td>
 <td align="right">8</td>
-<td align="right">1.90 ms</td>
+<td align="right">2.18 ms</td>
 <td align="right">2.4</td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">10,000 tiny iterations</td>
 <td align="left">doMC</td>
 <td align="right">8</td>
-<td align="right">383 ms</td>
+<td align="right">410 ms</td>
 <td align="right">1.3</td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">10,000 tiny iterations</td>
 <td align="left">mizu_map() directly</td>
 <td align="right">8</td>
-<td align="right">0.30 ms</td>
+<td align="right">0.23 ms</td>
 <td align="right">4.5</td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">10,000 tiny iterations</td>
 <td align="left">doMizu (legacy engine)</td>
 <td align="right">8</td>
-<td align="right">370 ms</td>
+<td align="right">395 ms</td>
 <td align="right">1.2</td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">10,000 tiny iterations</td>
 <td align="left">%do% (sequential)</td>
 <td align="right">1</td>
-<td align="right">439 ms</td>
+<td align="right">419 ms</td>
 <td align="right">1.0</td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">2,000 iterations of ~1 ms</td>
 <td align="left">doMizu</td>
 <td align="right">8</td>
-<td align="right">242 ms</td>
+<td align="right">271 ms</td>
 <td align="right">7.9</td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">2,000 iterations of ~1 ms</td>
 <td align="left">doMC</td>
 <td align="right">8</td>
-<td align="right">398 ms</td>
+<td align="right">431 ms</td>
 <td align="right">5.9</td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">2,000 iterations of ~1 ms</td>
 <td align="left">mizu_map() directly</td>
 <td align="right">8</td>
-<td align="right">245 ms</td>
+<td align="right">277 ms</td>
 <td align="right">8.0</td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">2,000 iterations of ~1 ms</td>
 <td align="left">doMizu (legacy engine)</td>
 <td align="right">8</td>
-<td align="right">309 ms</td>
-<td align="right">6.5</td>
+<td align="right">341 ms</td>
+<td align="right">6.6</td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">2,000 iterations of ~1 ms</td>
 <td align="left">%do% (sequential)</td>
 <td align="right">1</td>
-<td align="right">1,955 ms</td>
+<td align="right">2,088 ms</td>
 <td align="right">1.0</td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">64 iterations of ~50 ms</td>
 <td align="left">doMizu</td>
 <td align="right">8</td>
-<td align="right">388 ms</td>
-<td align="right">7.8</td>
+<td align="right">439 ms</td>
+<td align="right">7.9</td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">64 iterations of ~50 ms</td>
 <td align="left">doMC</td>
 <td align="right">8</td>
-<td align="right">525 ms</td>
+<td align="right">546 ms</td>
 <td align="right">7.2</td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">64 iterations of ~50 ms</td>
 <td align="left">mizu_map() directly</td>
+<td align="right">8</td>
+<td align="right">444 ms</td>
+<td align="right">8.0</td>
+</tr>
+<tr class="even">
+<td align="left">Apple M4 Pro</td>
+<td align="left">64 iterations of ~50 ms</td>
+<td align="left">doMizu (legacy engine)</td>
+<td align="right">8</td>
+<td align="right">442 ms</td>
+<td align="right">7.8</td>
+</tr>
+<tr class="odd">
+<td align="left">Apple M4 Pro</td>
+<td align="left">64 iterations of ~50 ms</td>
+<td align="left">%do% (sequential)</td>
+<td align="right">1</td>
+<td align="right">3,239 ms</td>
+<td align="right">1.0</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">10,000 tiny iterations</td>
+<td align="left">doMizu</td>
+<td align="right">8</td>
+<td align="right">3.19 ms</td>
+<td align="right">2.3</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">10,000 tiny iterations</td>
+<td align="left">doMC</td>
+<td align="right">8</td>
+<td align="right">806 ms</td>
+<td align="right">1.3</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">10,000 tiny iterations</td>
+<td align="left">mizu_map() directly</td>
+<td align="right">8</td>
+<td align="right">0.50 ms</td>
+<td align="right">3.7</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">10,000 tiny iterations</td>
+<td align="left">doMizu (legacy engine)</td>
+<td align="right">8</td>
+<td align="right">738 ms</td>
+<td align="right">1.2</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">10,000 tiny iterations</td>
+<td align="left">%do% (sequential)</td>
+<td align="right">1</td>
+<td align="right">828 ms</td>
+<td align="right">1.0</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">2,000 iterations of ~1 ms</td>
+<td align="left">doMizu</td>
+<td align="right">8</td>
+<td align="right">254 ms</td>
+<td align="right">7.9</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">2,000 iterations of ~1 ms</td>
+<td align="left">doMC</td>
+<td align="right">8</td>
+<td align="right">482 ms</td>
+<td align="right">5.2</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">2,000 iterations of ~1 ms</td>
+<td align="left">mizu_map() directly</td>
+<td align="right">8</td>
+<td align="right">259 ms</td>
+<td align="right">8.0</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">2,000 iterations of ~1 ms</td>
+<td align="left">doMizu (legacy engine)</td>
+<td align="right">8</td>
+<td align="right">384 ms</td>
+<td align="right">5.6</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">2,000 iterations of ~1 ms</td>
+<td align="left">%do% (sequential)</td>
+<td align="right">1</td>
+<td align="right">2,187 ms</td>
+<td align="right">1.0</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">64 iterations of ~50 ms</td>
+<td align="left">doMizu</td>
 <td align="right">8</td>
 <td align="right">397 ms</td>
 <td align="right">7.9</td>
 </tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">64 iterations of ~50 ms</td>
+<td align="left">doMC</td>
+<td align="right">8</td>
+<td align="right">445 ms</td>
+<td align="right">7.5</td>
+</tr>
 <tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">64 iterations of ~50 ms</td>
+<td align="left">mizu_map() directly</td>
+<td align="right">8</td>
+<td align="right">424 ms</td>
+<td align="right">7.7</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
 <td align="left">64 iterations of ~50 ms</td>
 <td align="left">doMizu (legacy engine)</td>
 <td align="right">8</td>
-<td align="right">390 ms</td>
-<td align="right">7.9</td>
+<td align="right">409 ms</td>
+<td align="right">7.8</td>
 </tr>
-<tr class="odd">
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
 <td align="left">64 iterations of ~50 ms</td>
 <td align="left">%do% (sequential)</td>
 <td align="right">1</td>
-<td align="right">2,950 ms</td>
+<td align="right">3,213 ms</td>
 <td align="right">1.0</td>
 </tr>
 </tbody>
@@ -312,96 +466,255 @@ fixed (strong scaling), and the dashed line is perfect scaling. (The
 10,000-iteration loop measures overhead rather than compute; its
 speedups are in the table below.)</p>
 <p><img src="benchmarks_files/figure-html/scaling-plot-1.png" class="r-plt" alt="Line charts of speedup over sequential execution against the number of workers, for the two compute loops. doMizu and mizu_map scale nearly linearly; doMC scales less well." width="672"></p>
-<table style="width:100%;" class="table">
+<p>The more cores, the bigger the difference. On AWS c7a.8xlarge with 32
+workers, the loop of 1 ms iterations runs 30x faster than sequential
+with doMizu, but only 6x faster with doMC: forking 32 processes and
+splitting the iterations into fixed blocks cost doMC more than the extra
+workers gain. The 50 ms loop reaches 27x with doMizu and 14x with doMC;
+with only 64 iterations for 32 workers, how evenly the iterations are
+spread starts to matter for both.</p>
+<table class="table">
 <caption>Speedup over sequential %do%, by number of workers.</caption>
 <colgroup>
-<col width="34%">
-<col width="26%">
-<col width="9%">
-<col width="9%">
-<col width="10%">
-<col width="10%">
+<col width="13%">
+<col width="22%">
+<col width="17%">
+<col width="6%">
+<col width="6%">
+<col width="6%">
+<col width="6%">
+<col width="6%">
+<col width="6%">
+<col width="6%">
 </colgroup>
 <thead><tr class="header">
+<th align="left">Platform</th>
 <th align="left">Loop</th>
 <th align="left">Backend</th>
 <th align="right">1</th>
 <th align="right">2</th>
 <th align="right">4</th>
 <th align="right">8</th>
+<th align="right">16</th>
+<th align="right">24</th>
+<th align="right">32</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">10,000 tiny iterations</td>
 <td align="left">doMizu</td>
-<td align="right">109.4x</td>
-<td align="right">134.1x</td>
-<td align="right">249.3x</td>
-<td align="right">231.0x</td>
+<td align="right">97.4x</td>
+<td align="right">119.9x</td>
+<td align="right">203.8x</td>
+<td align="right">191.9x</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">10,000 tiny iterations</td>
 <td align="left">doMC</td>
-<td align="right">1.2x</td>
-<td align="right">1.2x</td>
 <td align="right">1.1x</td>
 <td align="right">1.1x</td>
+<td align="right">1.1x</td>
+<td align="right">1.0x</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">10,000 tiny iterations</td>
 <td align="left">mizu_map() directly</td>
-<td align="right">683.0x</td>
-<td align="right">974.5x</td>
-<td align="right">1466.6x</td>
-<td align="right">1466.6x</td>
+<td align="right">641.0x</td>
+<td align="right">898.3x</td>
+<td align="right">1337.4x</td>
+<td align="right">1836.0x</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">2,000 iterations of ~1 ms</td>
-<td align="left">doMizu</td>
-<td align="right">1.1x</td>
-<td align="right">2.1x</td>
-<td align="right">4.1x</td>
-<td align="right">8.1x</td>
-</tr>
-<tr class="odd">
-<td align="left">2,000 iterations of ~1 ms</td>
-<td align="left">doMC</td>
-<td align="right">1.0x</td>
-<td align="right">1.8x</td>
-<td align="right">2.9x</td>
-<td align="right">4.9x</td>
-</tr>
-<tr class="even">
-<td align="left">2,000 iterations of ~1 ms</td>
-<td align="left">mizu_map() directly</td>
-<td align="right">1.0x</td>
-<td align="right">2.1x</td>
-<td align="right">4.0x</td>
-<td align="right">8.0x</td>
-</tr>
-<tr class="odd">
-<td align="left">64 iterations of ~50 ms</td>
 <td align="left">doMizu</td>
 <td align="right">1.0x</td>
 <td align="right">2.0x</td>
 <td align="right">3.9x</td>
-<td align="right">7.6x</td>
+<td align="right">7.7x</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
+</tr>
+<tr class="odd">
+<td align="left">Apple M4 Pro</td>
+<td align="left">2,000 iterations of ~1 ms</td>
+<td align="left">doMC</td>
+<td align="right">1.0x</td>
+<td align="right">1.7x</td>
+<td align="right">2.9x</td>
+<td align="right">4.8x</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
+<td align="left">2,000 iterations of ~1 ms</td>
+<td align="left">mizu_map() directly</td>
+<td align="right">1.0x</td>
+<td align="right">2.0x</td>
+<td align="right">3.8x</td>
+<td align="right">7.5x</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
+</tr>
+<tr class="odd">
+<td align="left">Apple M4 Pro</td>
+<td align="left">64 iterations of ~50 ms</td>
+<td align="left">doMizu</td>
+<td align="right">1.0x</td>
+<td align="right">1.9x</td>
+<td align="right">3.8x</td>
+<td align="right">7.4x</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
+</tr>
+<tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">64 iterations of ~50 ms</td>
 <td align="left">doMC</td>
 <td align="right">1.0x</td>
 <td align="right">1.8x</td>
 <td align="right">3.0x</td>
-<td align="right">5.6x</td>
+<td align="right">5.9x</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">64 iterations of ~50 ms</td>
 <td align="left">mizu_map() directly</td>
 <td align="right">1.0x</td>
 <td align="right">1.9x</td>
-<td align="right">3.8x</td>
-<td align="right">7.4x</td>
+<td align="right">3.6x</td>
+<td align="right">7.3x</td>
+<td align="right"></td>
+<td align="right"></td>
+<td align="right"></td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">10,000 tiny iterations</td>
+<td align="left">doMizu</td>
+<td align="right">92.4x</td>
+<td align="right">111.8x</td>
+<td align="right">200.3x</td>
+<td align="right">259.4x</td>
+<td align="right">245.1x</td>
+<td align="right">233.6x</td>
+<td align="right">218.4x</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">10,000 tiny iterations</td>
+<td align="left">doMC</td>
+<td align="right">1.2x</td>
+<td align="right">1.0x</td>
+<td align="right">1.0x</td>
+<td align="right">1.0x</td>
+<td align="right">1.1x</td>
+<td align="right">1.0x</td>
+<td align="right">1.0x</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">10,000 tiny iterations</td>
+<td align="left">mizu_map() directly</td>
+<td align="right">679.6x</td>
+<td align="right">936.3x</td>
+<td align="right">1442.0x</td>
+<td align="right">1665.4x</td>
+<td align="right">1742.6x</td>
+<td align="right">1521.6x</td>
+<td align="right">1241.0x</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">2,000 iterations of ~1 ms</td>
+<td align="left">doMizu</td>
+<td align="right">1.1x</td>
+<td align="right">2.2x</td>
+<td align="right">4.4x</td>
+<td align="right">8.6x</td>
+<td align="right">16.9x</td>
+<td align="right">21.9x</td>
+<td align="right">30.2x</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">2,000 iterations of ~1 ms</td>
+<td align="left">doMC</td>
+<td align="right">1.0x</td>
+<td align="right">1.8x</td>
+<td align="right">3.1x</td>
+<td align="right">4.5x</td>
+<td align="right">6.2x</td>
+<td align="right">5.7x</td>
+<td align="right">6.0x</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">2,000 iterations of ~1 ms</td>
+<td align="left">mizu_map() directly</td>
+<td align="right">1.1x</td>
+<td align="right">2.2x</td>
+<td align="right">4.3x</td>
+<td align="right">8.4x</td>
+<td align="right">17.2x</td>
+<td align="right">22.6x</td>
+<td align="right">31.6x</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">64 iterations of ~50 ms</td>
+<td align="left">doMizu</td>
+<td align="right">1.0x</td>
+<td align="right">2.0x</td>
+<td align="right">4.1x</td>
+<td align="right">8.1x</td>
+<td align="right">15.6x</td>
+<td align="right">20.7x</td>
+<td align="right">27.5x</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">64 iterations of ~50 ms</td>
+<td align="left">doMC</td>
+<td align="right">1.0x</td>
+<td align="right">2.0x</td>
+<td align="right">3.9x</td>
+<td align="right">7.2x</td>
+<td align="right">12.2x</td>
+<td align="right">15.0x</td>
+<td align="right">14.2x</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">64 iterations of ~50 ms</td>
+<td align="left">mizu_map() directly</td>
+<td align="right">1.0x</td>
+<td align="right">2.0x</td>
+<td align="right">4.0x</td>
+<td align="right">7.6x</td>
+<td align="right">14.9x</td>
+<td align="right">20.7x</td>
+<td align="right">29.0x</td>
 </tr>
 </tbody>
 </table>
@@ -424,9 +737,9 @@ the session, sharing its memory pages until one is written to
 pays for forking.</li>
 <li>
 <strong>doMizu, by default:</strong> <code>bigmat</code> is exported
-with the loop and written once per loop into mizu’s shared memory.
-Workers read it in place, as zero-copy views. Each loop pays for writing
-the data again.</li>
+with the loop: it is serialized once per loop into mizu’s shared memory,
+and each worker deserializes its own copy from there. Each loop pays for
+writing the data again, and for every worker’s copy.</li>
 <li>
 <strong>doMizu, <code>share = TRUE</code>:</strong> the export is
 shared once with <code><a href="https://rdrr.io/pkg/mori/man/share.html" class="external-link">mori::share()</a></code> and reused while it is
@@ -448,14 +761,16 @@ per loop: bytes serialized into shared memory for the loop. Private
 memory per worker: memory unique to each worker (USS) while it holds the
 data, above an idle worker.</caption>
 <colgroup>
-<col width="7%">
-<col width="29%">
-<col width="9%">
-<col width="11%">
 <col width="14%">
-<col width="27%">
+<col width="6%">
+<col width="25%">
+<col width="8%">
+<col width="9%">
+<col width="12%">
+<col width="23%">
 </colgroup>
 <thead><tr class="header">
+<th align="left">Platform</th>
 <th align="left">Data</th>
 <th align="left">Variant</th>
 <th align="right">Per loop</th>
@@ -465,82 +780,162 @@ data, above an idle worker.</caption>
 </tr></thead>
 <tbody>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">50 MB</td>
 <td align="left">doMC (fork)</td>
-<td align="right">23 ms</td>
-<td align="right">25 ms</td>
+<td align="right">24 ms</td>
+<td align="right">27 ms</td>
 <td align="right">nothing</td>
 <td align="right">3 MB</td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">50 MB</td>
 <td align="left">doMizu, default</td>
-<td align="right">30 ms</td>
-<td align="right">29 ms</td>
+<td align="right">31 ms</td>
+<td align="right">32 ms</td>
 <td align="right">50 MB</td>
-<td align="right">2 MB</td>
+<td align="right">52 MB</td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">50 MB</td>
 <td align="left">doMizu, share = TRUE</td>
-<td align="right">8.08 ms</td>
-<td align="right">45 ms</td>
+<td align="right">8.00 ms</td>
+<td align="right">29 ms</td>
 <td align="right">14 KB</td>
-<td align="right">55 MB</td>
+<td align="right">52 MB</td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">50 MB</td>
 <td align="left">doMizu, share + worker_copy</td>
-<td align="right">5.22 ms</td>
-<td align="right">56 ms</td>
+<td align="right">5.14 ms</td>
+<td align="right">59 ms</td>
 <td align="right">14 KB</td>
 <td align="right">51 MB</td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">400 MB</td>
 <td align="left">doMC (fork)</td>
-<td align="right">44 ms</td>
+<td align="right">45 ms</td>
 <td align="right">50 ms</td>
 <td align="right">nothing</td>
-<td align="right">20 MB</td>
+<td align="right">19 MB</td>
 </tr>
 <tr class="even">
+<td align="left">Apple M4 Pro</td>
 <td align="left">400 MB</td>
 <td align="left">doMizu, default</td>
-<td align="right">136 ms</td>
-<td align="right">154 ms</td>
+<td align="right">179 ms</td>
+<td align="right">172 ms</td>
 <td align="right">400 MB</td>
-<td align="right">0 MB</td>
+<td align="right">400 MB</td>
 </tr>
 <tr class="odd">
+<td align="left">Apple M4 Pro</td>
 <td align="left">400 MB</td>
 <td align="left">doMizu, share = TRUE</td>
 <td align="right">51 ms</td>
-<td align="right">169 ms</td>
+<td align="right">167 ms</td>
+<td align="right">14 KB</td>
+<td align="right">398 MB</td>
+</tr>
+<tr class="even">
+<td align="left">Apple M4 Pro</td>
+<td align="left">400 MB</td>
+<td align="left">doMizu, share + worker_copy</td>
+<td align="right">29 ms</td>
+<td align="right">204 ms</td>
 <td align="right">14 KB</td>
 <td align="right">399 MB</td>
 </tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">50 MB</td>
+<td align="left">doMC (fork)</td>
+<td align="right">59 ms</td>
+<td align="right">62 ms</td>
+<td align="right">nothing</td>
+<td align="right">1 MB</td>
+</tr>
 <tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">50 MB</td>
+<td align="left">doMizu, default</td>
+<td align="right">73 ms</td>
+<td align="right">66 ms</td>
+<td align="right">50 MB</td>
+<td align="right">50 MB</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">50 MB</td>
+<td align="left">doMizu, share = TRUE</td>
+<td align="right">14 ms</td>
+<td align="right">90 ms</td>
+<td align="right">14 KB</td>
+<td align="right">50 MB</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">50 MB</td>
+<td align="left">doMizu, share + worker_copy</td>
+<td align="right">11 ms</td>
+<td align="right">184 ms</td>
+<td align="right">14 KB</td>
+<td align="right">50 MB</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">400 MB</td>
+<td align="left">doMC (fork)</td>
+<td align="right">162 ms</td>
+<td align="right">167 ms</td>
+<td align="right">nothing</td>
+<td align="right">9 MB</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">400 MB</td>
+<td align="left">doMizu, default</td>
+<td align="right">387 ms</td>
+<td align="right">357 ms</td>
+<td align="right">400 MB</td>
+<td align="right">409 MB</td>
+</tr>
+<tr class="odd">
+<td align="left">AWS c7a.8xlarge</td>
+<td align="left">400 MB</td>
+<td align="left">doMizu, share = TRUE</td>
+<td align="right">83 ms</td>
+<td align="right">680 ms</td>
+<td align="right">14 KB</td>
+<td align="right">409 MB</td>
+</tr>
+<tr class="even">
+<td align="left">AWS c7a.8xlarge</td>
 <td align="left">400 MB</td>
 <td align="left">doMizu, share + worker_copy</td>
-<td align="right">27 ms</td>
-<td align="right">204 ms</td>
+<td align="right">52 ms</td>
+<td align="right">888 ms</td>
 <td align="right">14 KB</td>
-<td align="right">400 MB</td>
+<td align="right">409 MB</td>
 </tr>
 </tbody>
 </table>
 <p>How to read this:</p>
 <ul>
 <li>
-<strong>Memory.</strong> The default export holds no copy in the
-workers, at the cost of writing the data into shared memory again for
-every loop. <code>share = TRUE</code> writes it once, but each worker
-ends up with a private copy anyway once the loop body uses
-<code>[</code> on it. With <code>worker_copy = TRUE</code> those copies
-are made deliberately, as plain vectors, which makes <code>[</code> 2–3
-times faster. doMC never copies the data, since the forked workers only
-read it.</li>
+<strong>Memory.</strong> With a loop body that subsets the data,
+every doMizu variant ends up with one private copy of it per worker: the
+default export copies it in every loop, <code>share = TRUE</code> copies
+it at the first <code>[</code>, and <code>worker_copy = TRUE</code>
+copies it once, deliberately, as a plain vector, which makes
+<code>[</code> 2–3 times faster. doMC never copies the data, since the
+forked workers only read it: when memory is tight, doMC is the frugal
+choice.</li>
 <li>
 <strong>Speed.</strong> With
 <code>share = TRUE, worker_copy = TRUE</code>, doMizu is the fastest of
@@ -548,9 +943,11 @@ the four, ahead of doMC, because a loop then only sends a small
 reference to workers that are already running.</li>
 <li>
 <strong>Loop bodies that don’t subset.</strong> If the loop body
-only uses whole-vector functions such as <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> or
-<code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums()</a></code>, <code>share = TRUE</code> stays zero-copy in the
-workers too: leave <code>worker_copy</code> off.</li>
+only uses functions that read the data without copying it, such as
+<code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code>, <code>share = TRUE</code> stays zero-copy in the
+workers: leave <code>worker_copy</code> off. Not every whole-vector
+function qualifies: <code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums()</a></code>, for one, also makes each
+worker a private copy of a shared matrix.</li>
 </ul>
 </div>
 <div class="section level2">
@@ -563,9 +960,11 @@ workers (via <code><a href="https://ps.r-lib.org/reference/ps_cpu_times.html" cl
 Private memory is each worker’s unique set size
 (<code><a href="https://ps.r-lib.org/reference/ps_memory_info.html" class="external-link">ps::ps_memory_full_info()</a></code>), which excludes pages it shares
 with other processes, such as fork’s copy-on-write pages and shared
-memory. Memory is measured on fresh workers, after one loop and a
-garbage collection, so that leftovers from the timing runs don’t
-count.</p>
+memory. Memory is measured on fresh workers, in their first loop with
+the data and after a garbage collection, so that leftovers from the
+timing runs don’t count. (On macOS, a worker that already held a copy
+reuses the same memory for the next one, and its unique set size then
+doesn’t count it.)</p>
 </div>
 <div class="section level2">
 <h2 id="running-the-benchmarks">Running the benchmarks<a class="anchor" aria-label="anchor" href="#running-the-benchmarks"></a>

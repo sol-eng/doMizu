@@ -146,7 +146,7 @@
 <li>The first <code>[</code> on a shared vector in a worker copies the whole vector (<a href="https://github.com/r-lib/mori/issues/59" class="external-link">r-lib/mori#59</a>).</li>
 <li>After that, <code>[</code> on it is still 2–3 times slower than on a plain vector (<a href="https://github.com/r-lib/mori/issues/60" class="external-link">r-lib/mori#60</a>).</li>
 </ul>
-<p><code>worker_copy = TRUE</code> works around both by making one plain copy per worker. If your loop body only uses whole-vector functions such as <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> or <code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums()</a></code>, leave it off: the data then stays truly zero-copy.</p>
+<p><code>worker_copy = TRUE</code> works around both by making one plain copy per worker. If your loop body only uses functions such as <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> that read the data without copying it, leave it off: the data then stays truly zero-copy. (<code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums()</a></code> does copy it.)</p>
 </div>
 <div class="section level2">
 <h2 id="performance">Performance<a class="anchor" aria-label="anchor" href="#performance"></a>
@@ -169,36 +169,37 @@
 <tr>
 <td>10,000 × <code>sqrt(i)</code>
 </td>
-<td>439 ms</td>
-<td>383 ms</td>
-<td>1.9 ms</td>
+<td>419 ms</td>
+<td>410 ms</td>
+<td>2.2 ms</td>
 </tr>
 <tr>
 <td>2,000 × ~1 ms of work</td>
-<td>1,955 ms</td>
-<td>398 ms</td>
-<td>242 ms</td>
+<td>2,088 ms</td>
+<td>431 ms</td>
+<td>271 ms</td>
 </tr>
 <tr>
 <td>64 × ~50 ms of work</td>
-<td>2,950 ms</td>
-<td>525 ms</td>
-<td>388 ms</td>
+<td>3,239 ms</td>
+<td>546 ms</td>
+<td>439 ms</td>
 </tr>
 <tr>
 <td>64 × column sum of a 50 MB global matrix</td>
 <td></td>
-<td>23 ms</td>
-<td>5.2 ms (<code>share</code>, <code>worker_copy</code>)</td>
+<td>24 ms</td>
+<td>5.1 ms (<code>share</code>, <code>worker_copy</code>)</td>
 </tr>
 <tr>
 <td>64 × column sum of a 400 MB global matrix</td>
 <td></td>
-<td>44 ms</td>
-<td>27 ms (<code>share</code>, <code>worker_copy</code>)</td>
+<td>45 ms</td>
+<td>29 ms (<code>share</code>, <code>worker_copy</code>)</td>
 </tr>
 </tbody>
 </table>
+<p>The gap grows with the number of cores. On a 32-core AWS c7a.8xlarge, the 2,000 × ~1 ms loop runs 30 times faster than <code>%do%</code> with 32 doMizu workers, and 6 times faster with doMC, which stops gaining beyond 16 workers.</p>
 <p>Starting a mizu pool is a one-off cost, not included above. See the <a href="https://sol-eng.github.io/doMizu/articles/benchmarks.html">benchmarks article</a> for the full results, including scaling with the number of workers and the memory each way of sending data costs.</p>
 </div>
 </div>
