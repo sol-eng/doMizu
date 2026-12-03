@@ -18,10 +18,55 @@ knitr::opts_chunk$set(
 has_ggplot <- requireNamespace("ggplot2", quietly = TRUE)
 knitr::opts_chunk$set(eval = has_ggplot)
 
-loops <- read.csv("benchmarks/loops.csv", check.names = FALSE)
-data <- read.csv("benchmarks/data.csv", check.names = FALSE)
-session <- read.csv("benchmarks/session.csv")
-info <- setNames(session$value, session$key)
+# One folder per platform, written by bench/benchmarks.R
+read_platform <- function(dir) {
+  s <- read.csv(file.path(dir, "session.csv"), colClasses = "character")
+  info <- as.list(setNames(s$value, s$key))
+  val <- function(k) {
+    v <- info[[k]]
+    if (is.null(v) || is.na(v) || !nzchar(v)) NA_character_ else v
+  }
+  info <- lapply(setNames(nm = c(
+    "machine", "cpu", "cores", "logical_cores", "os", "platform", "R",
+    "mizu", "mori", "foreach", "doMC", "workers", "date", "pool_startup_s"
+  )), val)
+  info$label <- if (is.na(info$machine)) info$cpu else info$machine
+  info$dir <- dir
+  info
+}
+platforms <- lapply(sort(list.dirs("benchmarks", recursive = FALSE)), read_platform)
+platforms <- platforms[order(as.integer(vapply(platforms, `[[`, "", "cores")))]
+plat_levels <- vapply(platforms, `[[`, "", "label")
+names(platforms) <- plat_levels
+n_plat <- length(platforms)
+multi <- n_plat > 1
+
+read_all <- function(file) {
+  parts <- lapply(platforms, function(p) {
+    d <- read.csv(file.path(p$dir, file), check.names = FALSE)
+    d$platform <- p$label
+    d
+  })
+  common <- Reduce(intersect, lapply(parts, names))
+  d <- do.call(rbind, lapply(parts, `[`, common))
+  d$platform <- factor(d$platform, levels = plat_levels)
+  rownames(d) <- NULL
+  d
+}
+loops <- read_all("loops.csv")
+data <- read_all("data.csv")
+
+# comparison worker count per platform
+W_of <- vapply(platforms, \(p) as.integer(p$workers), 1L)
+W_text <- paste(unique(W_of), collapse = " or ")
+# facets: by platform too, when there is more than one
+by_platform <- function(...) {
+  if (multi) ggplot2::vars(platform, ...) else ggplot2::vars(...)
+}
+# a Platform column first, when there is more than one
+with_platform <- function(df, platform) {
+  if (multi) cbind(Platform = as.character(platform), df) else df
+}
 
 # Series colours: a fixed categorical order, so a backend keeps its colour
 # in every chart
@@ -64,13 +109,36 @@ This vignette compares the same `foreach` loops on three backends:
 It also shows `mizu::mizu_map()` called directly, without foreach, as a
 reference for the best a mizu pool can do.
 
-The results below were measured on `r info[["cpu"]]` (`r info[["cores"]]`
-cores, `r info[["platform"]]`) with R `r info[["R"]]`, mizu `r info[["mizu"]]`,
-mori `r info[["mori"]]`, foreach `r info[["foreach"]]` and doMC
-`r info[["doMC"]]`, on `r info[["date"]]`. They are precomputed: the script
-that produces them is `bench/benchmarks.R` in the package sources. Starting a
-pool of `r info[["workers"]]` mizu workers took `r info[["pool_startup_s"]]` s,
-once; that cost is not included below.
+The results are precomputed: the script that produces them is
+`bench/benchmarks.R` in the package sources (see
+[Running the benchmarks](#running-the-benchmarks)). They were measured on:
+
+```{r machines}
+na_dash <- function(x) ifelse(is.na(x), "–", x)
+field <- function(k) vapply(platforms, \(p) na_dash(p[[k]]), "")
+machines <- data.frame(
+  ` ` = c(
+    "CPU", "Cores (physical / logical)", "OS", "R", "mizu", "mori",
+    "foreach", "doMC", "Workers compared", "Pool start-up", "Date"
+  ),
+  rbind(
+    field("cpu"),
+    paste(field("cores"), "/", field("logical_cores")),
+    field("os"),
+    paste0(field("R"), " (", field("platform"), ")"),
+    field("mizu"), field("mori"), field("foreach"), field("doMC"),
+    field("workers"),
+    paste(field("pool_startup_s"), "s"),
+    field("date")
+  ),
+  check.names = FALSE
+)
+names(machines)[-1] <- plat_levels
+knitr::kable(machines, align = c("l", rep("l", n_plat)))
+```
+
+Pool start-up is the one-off time to start the mizu workers; it is not
+included in the timings below.
 
 ## Loops of different grain
 
@@ -96,9 +164,11 @@ foreach(i = 1:64, .combine = c) %dopar% burn(n_50ms)
 `burn(n)` is a plain R loop, `for (k in seq_len(n)) s <- s + sqrt(k)`,
 calibrated to take about 1 ms or 50 ms.
 
-```{r loops-plot, fig.height = 5.2, fig.alt = "Bar charts of median loop time per backend with 8 workers, one panel per loop. For 10,000 tiny iterations doMizu takes about 2 ms while doMC takes several hundred ms."}
-W <- as.integer(info[["workers"]])
-d <- loops[loops$workers == W | loops$backend == "%do% (sequential)", ]
+```{r loops-plot, fig.height = 5.2, fig.width = if (multi) 9 else 7, fig.alt = "Bar charts of median loop time per backend with 8 workers, one panel per loop. For 10,000 tiny iterations doMizu takes about 2 ms while doMC takes several hundred ms."}
+d <- loops[
+  loops$workers == W_of[as.character(loops$platform)] |
+    loops$backend == "%do% (sequential)",
+]
 d$backend <- factor(d$backend, levels = rev(names(backend_colours)))
 d$label <- factor(d$label, levels = unique(loops$label))
 ggplot2::ggplot(d, ggplot2::aes(median_ms, backend, fill = backend)) +
@@ -107,32 +177,35 @@ ggplot2::ggplot(d, ggplot2::aes(median_ms, backend, fill = backend)) +
     ggplot2::aes(label = ms(median_ms)),
     hjust = -0.1, size = 3.2, colour = "#191919"
   ) +
-  ggplot2::facet_wrap(~label, ncol = 1, scales = "free_x") +
+  ggplot2::facet_wrap(
+    by_platform(label),
+    ncol = n_plat, dir = "v", scales = "free_x"
+  ) +
   ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.25))) +
   ggplot2::scale_fill_manual(values = backend_colours, guide = "none") +
   ggplot2::labs(
     x = "Median time per loop (ms)", y = NULL,
-    title = sprintf("Median time per loop, %d workers", W)
+    title = sprintf("Median time per loop, %s workers", W_text)
   ) +
   theme_bench()
 ```
 
 ```{r loops-table}
-t <- d[order(d$label, -as.integer(d$backend)), ]
+t <- d[order(d$platform, d$label, -as.integer(d$backend)), ]
 knitr::kable(
-  data.frame(
+  with_platform(data.frame(
     Loop = t$label, Backend = t$backend, Workers = t$workers,
     `Median time` = ms(t$median_ms),
     `Cores busy` = sprintf("%.1f", t$cores_busy),
     check.names = FALSE
-  ),
-  align = "llrrr",
+  ), t$platform),
+  align = paste0(if (multi) "l", "llrrr"),
   caption = "Median time per loop, and the average number of CPU cores busy while it runs (CPU time of the main process and all workers, divided by wall time)."
 )
 ```
 
 The fine-grained loop is where doMizu differs most. doMC forks
-`r info[["workers"]]` processes for every loop, and foreach itself spends
+`r W_text` processes for every loop, and foreach itself spends
 hundreds of milliseconds expanding the iterator and combining 10,000 results
 one by one; doMizu's *legacy engine*, which uses foreach's own machinery on a
 mizu pool, is just as slow. doMizu's fast engine turns the whole loop into one
@@ -156,17 +229,19 @@ top level, not inside another function.
 
 ## Scaling with the number of workers
 
-Speedup over sequential `%do%` for the two compute loops, from 1 to 8 workers.
-The dashed line is perfect scaling. (The 10,000-iteration loop measures
+Speedup over sequential `%do%` for the two compute loops, from 1 worker up to
+the number of physical cores. The problem size stays fixed (strong scaling),
+and the dashed line is perfect scaling. (The 10,000-iteration loop measures
 overhead rather than compute; its speedups are in the table below.)
 
-```{r scaling-plot, fig.height = 3.4, fig.alt = "Line charts of speedup over sequential execution against the number of workers, for the two compute loops. doMizu and mizu_map scale nearly linearly; doMC scales less well."}
+```{r scaling-plot, fig.height = 3.4 * n_plat, fig.alt = "Line charts of speedup over sequential execution against the number of workers, for the two compute loops. doMizu and mizu_map scale nearly linearly; doMC scales less well."}
+seq_rows <- loops$backend == "%do% (sequential)"
 seq_ms <- setNames(
-  loops$median_ms[loops$backend == "%do% (sequential)"],
-  loops$workload[loops$backend == "%do% (sequential)"]
+  loops$median_ms[seq_rows],
+  paste(loops$platform[seq_rows], loops$workload[seq_rows])
 )
 s <- loops[loops$backend %in% c("doMizu", "doMC", "mizu_map() directly"), ]
-s$speedup <- seq_ms[s$workload] / s$median_ms
+s$speedup <- seq_ms[paste(s$platform, s$workload)] / s$median_ms
 s$backend <- factor(s$backend, levels = names(backend_colours))
 s$label <- factor(s$label, levels = unique(loops$label))
 workers <- sort(unique(s$workers))
@@ -174,8 +249,10 @@ ggplot2::ggplot(s[s$workload != "fine", ], ggplot2::aes(workers, speedup, colour
   ggplot2::geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "#b3b3b3") +
   ggplot2::geom_line(linewidth = 0.8) +
   ggplot2::geom_point(size = 2.2) +
-  ggplot2::facet_wrap(~label, nrow = 1) +
-  ggplot2::scale_x_continuous(breaks = workers) +
+  ggplot2::facet_wrap(by_platform(label), ncol = 2, scales = if (multi) "free" else "fixed") +
+  ggplot2::scale_x_continuous(
+    breaks = \(lim) workers[workers >= lim[1] & workers <= lim[2]]
+  ) +
   ggplot2::scale_y_continuous(labels = function(x) paste0(x, "x")) +
   ggplot2::scale_colour_manual(values = backend_colours, name = NULL) +
   ggplot2::labs(x = "Workers", y = "Speedup over %do%") +
@@ -184,15 +261,25 @@ ggplot2::ggplot(s[s$workload != "fine", ], ggplot2::aes(workers, speedup, colour
 
 ```{r scaling-table}
 wide <- reshape(
-  s[, c("label", "backend", "workers", "speedup")],
-  idvar = c("label", "backend"), timevar = "workers", direction = "wide"
+  s[, c("platform", "label", "backend", "workers", "speedup")],
+  idvar = c("platform", "label", "backend"), timevar = "workers",
+  direction = "wide"
 )
-wide <- wide[order(wide$label, wide$backend), ]
-names(wide) <- c("Loop", "Backend", paste(workers, "workers"))
-for (j in 3:ncol(wide)) wide[[j]] <- sprintf("%.1fx", wide[[j]])
+wide <- wide[order(wide$platform, wide$label, wide$backend), ]
+plat_col <- wide$platform
+wide$platform <- NULL
+cols <- paste0("speedup.", workers)
+wide <- wide[, c("label", "backend", cols)]
+names(wide) <- c("Loop", "Backend", workers)
+for (j in 3:ncol(wide)) {
+  wide[[j]] <- ifelse(is.na(wide[[j]]), "", sprintf("%.1fx", wide[[j]]))
+}
 rownames(wide) <- NULL
-knitr::kable(wide, align = c("l", "l", rep("r", length(workers))),
-             caption = "Speedup over sequential %do%.")
+knitr::kable(
+  with_platform(wide, plat_col),
+  align = c(if (multi) "l", "l", "l", rep("r", length(workers))),
+  caption = "Speedup over sequential %do%, by number of workers."
+)
 ```
 
 ## Big data: how the data reaches the workers
@@ -224,7 +311,7 @@ The backends get `bigmat` to the workers in different ways:
   copy of the shared data the first time it sees it, and keeps it across
   loops.
 
-```{r data-plot, fig.height = 3.4, fig.alt = "Bar charts of median time per loop for four ways of getting a 50 MB and a 400 MB matrix to the workers. With share and worker_copy doMizu is fastest; the default copied export is slowest at 400 MB."}
+```{r data-plot, fig.height = 3.4 * n_plat, fig.alt = "Bar charts of median time per loop for four ways of getting a 50 MB and a 400 MB matrix to the workers. With share and worker_copy doMizu is fastest; the default copied export is slowest at 400 MB."}
 data$variant <- sub("doMizu, copied", "doMizu, default", data$variant, fixed = TRUE)
 v_levels <- unique(data$variant)
 data$variant <- factor(data$variant, levels = rev(v_levels))
@@ -237,20 +324,20 @@ ggplot2::ggplot(data, ggplot2::aes(median_ms, variant, fill = backend)) +
     ggplot2::aes(label = ms(median_ms)),
     hjust = -0.1, size = 3.2, colour = "#191919"
   ) +
-  ggplot2::facet_wrap(~size, nrow = 1, scales = "free_x") +
+  ggplot2::facet_wrap(by_platform(size), ncol = 2, scales = "free_x") +
   ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.3))) +
   ggplot2::scale_fill_manual(values = backend_colours, guide = "none") +
   ggplot2::labs(
     x = "Median time per loop (ms)", y = NULL,
-    title = sprintf("64 column sums, %s workers", info[["workers"]])
+    title = sprintf("64 column sums, %s workers", W_text)
   ) +
   theme_bench()
 ```
 
 ```{r data-table}
-t <- data[order(data$size_mb, -as.integer(data$variant)), ]
+t <- data[order(data$platform, data$size_mb, -as.integer(data$variant)), ]
 knitr::kable(
-  data.frame(
+  with_platform(data.frame(
     Data = sprintf("%d MB", t$size_mb),
     Variant = as.character(t$variant),
     `Per loop` = ms(t$median_ms),
@@ -258,8 +345,8 @@ knitr::kable(
     `Sent per loop` = mb(t$staged_bytes),
     `Private memory per worker` = sprintf("%d MB", pmax(0L, as.integer(t$worker_private_mb))),
     check.names = FALSE
-  ),
-  align = "llrrrr",
+  ), t$platform),
+  align = paste0(if (multi) "l", "llrrrr"),
   caption = "Per loop: median of 10 loops after a warm-up. First loop: includes sharing the data and, with worker_copy, making the copies. Sent per loop: bytes serialized into shared memory for the loop. Private memory per worker: memory unique to each worker (USS) while it holds the data, above an idle worker."
 )
 ```
@@ -289,3 +376,32 @@ unique set size (`ps::ps_memory_full_info()`), which excludes pages it shares
 with other processes, such as fork's copy-on-write pages and shared memory.
 Memory is measured on fresh workers, after one loop and a garbage collection,
 so that leftovers from the timing runs don't count.
+
+## Running the benchmarks
+
+The script `bench/benchmarks.R` is in the package's
+[GitHub repository](https://github.com/sol-eng/doMizu/tree/main/bench), not in
+the installed package. It needs doMizu, doMC, mori, bench and ps, and a machine
+where doMC works (macOS or Linux). From a clone of the repository:
+
+```sh
+Rscript bench/benchmarks.R
+```
+
+It writes `loops.csv`, `data.csv` and `session.csv` to a new folder
+`vignettes/benchmarks/<label>/`, and this vignette shows every folder it finds
+there. Environment variables adjust a run:
+
+* `DOMIZU_BENCH_MACHINE`: a name for the machine, used as the platform label
+  here (for example `"AWS c7a.8xlarge"`). Default: the CPU model.
+* `DOMIZU_BENCH_LABEL`: the folder name. Default: the OS and CPU model, such as
+  `macos-apple-m4-pro`.
+* `DOMIZU_BENCH_SWEEP`: worker counts for the scaling sweep, such as
+  `"1,2,4,8,16,24,32"`. Default: powers of two up to the number of physical
+  cores.
+* `DOMIZU_BENCH_WORKERS`: the worker count for the backend comparison and the
+  big-data loops. Default: 8, or fewer on smaller machines.
+
+Use a machine that is otherwise idle, and count physical cores: on CPUs with
+simultaneous multithreading (hyper-threading), workers beyond the number of
+physical cores share cores, and their speedup says little about the backends.

@@ -1,6 +1,7 @@
 # doMizu
 
 <!-- badges: start -->
+[![pkgdown](https://github.com/sol-eng/doMizu/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/sol-eng/doMizu/actions/workflows/pkgdown.yaml)
 <!-- badges: end -->
 
 doMizu is a [foreach](https://cran.r-project.org/package=foreach) parallel
@@ -21,8 +22,7 @@ communicate through shared memory.
 
 ## Installation
 
-doMizu is not on CRAN. Install it from GitHub (the repository is private, so
-pak needs a GitHub token with access, e.g. from `gitcreds::gitcreds_set()`):
+doMizu is not on CRAN. Install it from GitHub:
 
 ``` r
 # install.packages("pak")
@@ -102,6 +102,7 @@ Median times on an Apple M4 Pro (14 cores) with 8 workers, R 4.4.1, mizu
 | 64 × column sum of a 50 MB global matrix | | 23 ms | 5.2 ms (`share`, `worker_copy`) |
 | 64 × column sum of a 400 MB global matrix | | 44 ms | 27 ms (`share`, `worker_copy`) |
 
-Starting a mizu pool is a one-off cost, not included above. See
-`vignette("benchmarks", package = "doMizu")` for the full results, including
-scaling from 1 to 8 workers and the memory each way of sending data costs.
+Starting a mizu pool is a one-off cost, not included above. See the
+[benchmarks article](https://sol-eng.github.io/doMizu/articles/benchmarks.html)
+for the full results, including scaling with the number of workers and the
+memory each way of sending data costs.
