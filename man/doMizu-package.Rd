@@ -45,12 +45,22 @@ vectors, matrices and data frames at least this large are shared with
 Objects you \code{share()} yourself are always sent zero-copy.
 \item \code{worker_copy}: \code{TRUE} makes each worker turn shared data into one plain,
 private copy, cached across loops. Subsetting a plain vector with \code{[} is
-2--3 times faster than subsetting a shared one, and the first \code{[} on a
-shared vector copies it in full anyway (mori 0.2.2). Loops that only use
-whole-vector functions such as \code{sum()} are better off without it.
+2--3 times faster than subsetting a shared one, and with mori 0.2.2 the
+first \code{[} on a shared vector copies it in full anyway (fixed in mori's
+development version). Loops that only use whole-vector functions such as
+\code{sum()} are better off without it.
 }
 }
 
+\seealso{
+Useful links:
+\itemize{
+  \item \url{https://sol-eng.github.io/doMizu/}
+  \item \url{https://github.com/sol-eng/doMizu}
+  \item Report bugs at \url{https://github.com/sol-eng/doMizu/issues}
+}
+
+}
 \author{
 \strong{Maintainer}: Michael Mayer \email{michael.mayer@posit.co}
 
