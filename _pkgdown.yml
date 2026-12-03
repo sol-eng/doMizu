@@ -1,0 +1,16 @@
+template:
+  bootstrap: 5
+
+reference:
+- title: Backend
+  contents:
+  - registerDoMizu
+  - "%domizu%"
+- title: Package
+  contents:
+  - doMizu-package
+
+articles:
+- title: Articles
+  contents:
+  - benchmarks

@@ -1,0 +1,291 @@
+---
+title: "Benchmarks: foreach loops on mizu"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Benchmarks: foreach loops on mizu}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  echo = FALSE,
+  fig.width = 7,
+  dpi = 96
+)
+has_ggplot <- requireNamespace("ggplot2", quietly = TRUE)
+knitr::opts_chunk$set(eval = has_ggplot)
+
+loops <- read.csv("benchmarks/loops.csv", check.names = FALSE)
+data <- read.csv("benchmarks/data.csv", check.names = FALSE)
+session <- read.csv("benchmarks/session.csv")
+info <- setNames(session$value, session$key)
+
+# Series colours: a fixed categorical order, so a backend keeps its colour
+# in every chart
+backend_colours <- c(
+  "doMizu" = "#257de0",
+  "doMC" = "#f47230",
+  "mizu_map() directly" = "#00b894",
+  "doMizu (legacy engine)" = "#f2a600",
+  "%do% (sequential)" = "#8c8c8c"
+)
+ms <- function(x) {
+  ifelse(x < 10, sprintf("%.2f ms", x), sprintf("%s ms", format(round(x), big.mark = ",")))
+}
+mb <- function(bytes) {
+  ifelse(bytes >= 2^20, sprintf("%.0f MB", bytes / 2^20),
+         ifelse(bytes >= 1024, sprintf("%.0f KB", bytes / 1024),
+                ifelse(bytes > 0, sprintf("%d B", bytes), "nothing")))
+}
+theme_bench <- function() {
+  ggplot2::theme_minimal(base_size = 11) +
+    ggplot2::theme(
+      panel.grid.major.y = ggplot2::element_blank(),
+      panel.grid.minor = ggplot2::element_blank(),
+      panel.grid.major.x = ggplot2::element_line(colour = "#e6e6e6"),
+      strip.text = ggplot2::element_text(face = "bold", hjust = 0),
+      legend.position = "top",
+      legend.justification = "left",
+      plot.title.position = "plot"
+    )
+}
+```
+
+This vignette compares the same `foreach` loops on three backends:
+
+* **`%do%`**: sequential, the reference result and the baseline for speedups.
+* **doMC**: forks the R session for every loop (`parallel::mclapply()`).
+* **doMizu**: a persistent pool of mizu workers that communicate through
+  shared memory.
+
+It also shows `mizu::mizu_map()` called directly, without foreach, as a
+reference for the best a mizu pool can do.
+
+The results below were measured on `r info[["cpu"]]` (`r info[["cores"]]`
+cores, `r info[["platform"]]`) with R `r info[["R"]]`, mizu `r info[["mizu"]]`,
+mori `r info[["mori"]]`, foreach `r info[["foreach"]]` and doMC
+`r info[["doMC"]]`, on `r info[["date"]]`. They are precomputed: the script
+that produces them is `bench/benchmarks.R` in the package sources. Starting a
+pool of `r info[["workers"]]` mizu workers took `r info[["pool_startup_s"]]` s,
+once; that cost is not included below.
+
+## Loops of different grain
+
+Three loops, from overhead-dominated to compute-dominated:
+
+```{r loops-code, echo = TRUE, eval = FALSE}
+library(foreach)
+library(doMizu)
+
+pool <- mizu::mizu_pool(n_workers = 8L)
+registerDoMizu(pool) # or doMC::registerDoMC(8)
+
+# 10,000 tiny iterations: almost all overhead
+foreach(i = 1:10000, .combine = c) %dopar% sqrt(i)
+
+# 2,000 iterations of ~1 ms of R code each
+foreach(i = 1:2000, .combine = c) %dopar% burn(n_1ms)
+
+# 64 iterations of ~50 ms each
+foreach(i = 1:64, .combine = c) %dopar% burn(n_50ms)
+```
+
+`burn(n)` is a plain R loop, `for (k in seq_len(n)) s <- s + sqrt(k)`,
+calibrated to take about 1 ms or 50 ms.
+
+```{r loops-plot, fig.height = 5.2, fig.alt = "Bar charts of median loop time per backend with 8 workers, one panel per loop. For 10,000 tiny iterations doMizu takes about 2 ms while doMC takes several hundred ms."}
+W <- as.integer(info[["workers"]])
+d <- loops[loops$workers == W | loops$backend == "%do% (sequential)", ]
+d$backend <- factor(d$backend, levels = rev(names(backend_colours)))
+d$label <- factor(d$label, levels = unique(loops$label))
+ggplot2::ggplot(d, ggplot2::aes(median_ms, backend, fill = backend)) +
+  ggplot2::geom_col(width = 0.7) +
+  ggplot2::geom_text(
+    ggplot2::aes(label = ms(median_ms)),
+    hjust = -0.1, size = 3.2, colour = "#191919"
+  ) +
+  ggplot2::facet_wrap(~label, ncol = 1, scales = "free_x") +
+  ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.25))) +
+  ggplot2::scale_fill_manual(values = backend_colours, guide = "none") +
+  ggplot2::labs(
+    x = "Median time per loop (ms)", y = NULL,
+    title = sprintf("Median time per loop, %d workers", W)
+  ) +
+  theme_bench()
+```
+
+```{r loops-table}
+t <- d[order(d$label, -as.integer(d$backend)), ]
+knitr::kable(
+  data.frame(
+    Loop = t$label, Backend = t$backend, Workers = t$workers,
+    `Median time` = ms(t$median_ms),
+    `Cores busy` = sprintf("%.1f", t$cores_busy),
+    check.names = FALSE
+  ),
+  align = "llrrr",
+  caption = "Median time per loop, and the average number of CPU cores busy while it runs (CPU time of the main process and all workers, divided by wall time)."
+)
+```
+
+The fine-grained loop is where doMizu differs most. doMC forks
+`r info[["workers"]]` processes for every loop, and foreach itself spends
+hundreds of milliseconds expanding the iterator and combining 10,000 results
+one by one; doMizu's *legacy engine*, which uses foreach's own machinery on a
+mizu pool, is just as slow. doMizu's fast engine turns the whole loop into one
+`mizu::mizu_map()` call: the loop body is byte-compiled and staged once, and
+results are combined in one vectorised step that reproduces foreach's result
+exactly.
+
+For the compute-heavy loops, doMizu keeps all workers busy and runs as fast as
+calling `mizu_map()` directly; doMC loses time to forking and to its static
+split of the iterations across workers.
+
+Where an exported function lives matters too. A function that only calls base
+and package functions, such as `burn()`, is sent with the global environment
+as its environment. If it were bound to an environment of exported variables
+instead, as foreach backends usually do, every lookup of `sqrt` or `+` inside
+its loop would first search that environment and miss R's global variable
+cache: about 18% slower for `burn()`. doMizu keeps such functions in the global
+environment, and only rebinds functions that use other exported variables. The
+same applies when calling `mizu_map()` directly: define the task function at
+top level, not inside another function.
+
+## Scaling with the number of workers
+
+Speedup over sequential `%do%` for the two compute loops, from 1 to 8 workers.
+The dashed line is perfect scaling. (The 10,000-iteration loop measures
+overhead rather than compute; its speedups are in the table below.)
+
+```{r scaling-plot, fig.height = 3.4, fig.alt = "Line charts of speedup over sequential execution against the number of workers, for the two compute loops. doMizu and mizu_map scale nearly linearly; doMC scales less well."}
+seq_ms <- setNames(
+  loops$median_ms[loops$backend == "%do% (sequential)"],
+  loops$workload[loops$backend == "%do% (sequential)"]
+)
+s <- loops[loops$backend %in% c("doMizu", "doMC", "mizu_map() directly"), ]
+s$speedup <- seq_ms[s$workload] / s$median_ms
+s$backend <- factor(s$backend, levels = names(backend_colours))
+s$label <- factor(s$label, levels = unique(loops$label))
+workers <- sort(unique(s$workers))
+ggplot2::ggplot(s[s$workload != "fine", ], ggplot2::aes(workers, speedup, colour = backend)) +
+  ggplot2::geom_abline(slope = 1, intercept = 0, linetype = "dashed", colour = "#b3b3b3") +
+  ggplot2::geom_line(linewidth = 0.8) +
+  ggplot2::geom_point(size = 2.2) +
+  ggplot2::facet_wrap(~label, nrow = 1) +
+  ggplot2::scale_x_continuous(breaks = workers) +
+  ggplot2::scale_y_continuous(labels = function(x) paste0(x, "x")) +
+  ggplot2::scale_colour_manual(values = backend_colours, name = NULL) +
+  ggplot2::labs(x = "Workers", y = "Speedup over %do%") +
+  theme_bench()
+```
+
+```{r scaling-table}
+wide <- reshape(
+  s[, c("label", "backend", "workers", "speedup")],
+  idvar = c("label", "backend"), timevar = "workers", direction = "wide"
+)
+wide <- wide[order(wide$label, wide$backend), ]
+names(wide) <- c("Loop", "Backend", paste(workers, "workers"))
+for (j in 3:ncol(wide)) wide[[j]] <- sprintf("%.1fx", wide[[j]])
+rownames(wide) <- NULL
+knitr::kable(wide, align = c("l", "l", rep("r", length(workers))),
+             caption = "Speedup over sequential %do%.")
+```
+
+## Big data: how the data reaches the workers
+
+A loop body that uses a large object from the calling session:
+
+```{r data-code, echo = TRUE, eval = FALSE}
+bigmat <- matrix(runif(400 * 2^20 / 8), ncol = 64) # 400 MB, 64 columns
+
+foreach(j = 1:64, .combine = c) %dopar% sum(bigmat[, j])
+```
+
+The backends get `bigmat` to the workers in different ways:
+
+* **doMC (fork):** each forked worker starts as a copy of the session, sharing
+  its memory pages until one is written to (copy-on-write). Nothing is sent and
+  nothing is copied, but every loop pays for forking.
+* **doMizu, by default:** `bigmat` is exported with the loop and written once
+  per loop into mizu's shared memory. Workers read it in place, as zero-copy
+  views. Each loop pays for writing the data again.
+* **doMizu, `share = TRUE`:** the export is shared once with
+  `mori::share()` and reused while it is unchanged, so a loop sends only a
+  small reference. But the first `[` on a shared vector makes each worker a
+  private copy of the whole vector
+  ([r-lib/mori#59](https://github.com/r-lib/mori/issues/59)), and `[` on it
+  stays slower than on a plain vector
+  ([r-lib/mori#60](https://github.com/r-lib/mori/issues/60)).
+* **doMizu, `share = TRUE, worker_copy = TRUE`:** each worker makes one plain
+  copy of the shared data the first time it sees it, and keeps it across
+  loops.
+
+```{r data-plot, fig.height = 3.4, fig.alt = "Bar charts of median time per loop for four ways of getting a 50 MB and a 400 MB matrix to the workers. With share and worker_copy doMizu is fastest; the default copied export is slowest at 400 MB."}
+data$variant <- sub("doMizu, copied", "doMizu, default", data$variant, fixed = TRUE)
+v_levels <- unique(data$variant)
+data$variant <- factor(data$variant, levels = rev(v_levels))
+data$backend <- ifelse(grepl("^doMC", data$variant), "doMC", "doMizu")
+data$size <- factor(sprintf("%d MB matrix", data$size_mb),
+                    levels = sprintf("%d MB matrix", sort(unique(data$size_mb))))
+ggplot2::ggplot(data, ggplot2::aes(median_ms, variant, fill = backend)) +
+  ggplot2::geom_col(width = 0.7) +
+  ggplot2::geom_text(
+    ggplot2::aes(label = ms(median_ms)),
+    hjust = -0.1, size = 3.2, colour = "#191919"
+  ) +
+  ggplot2::facet_wrap(~size, nrow = 1, scales = "free_x") +
+  ggplot2::scale_x_continuous(expand = ggplot2::expansion(mult = c(0, 0.3))) +
+  ggplot2::scale_fill_manual(values = backend_colours, guide = "none") +
+  ggplot2::labs(
+    x = "Median time per loop (ms)", y = NULL,
+    title = sprintf("64 column sums, %s workers", info[["workers"]])
+  ) +
+  theme_bench()
+```
+
+```{r data-table}
+t <- data[order(data$size_mb, -as.integer(data$variant)), ]
+knitr::kable(
+  data.frame(
+    Data = sprintf("%d MB", t$size_mb),
+    Variant = as.character(t$variant),
+    `Per loop` = ms(t$median_ms),
+    `First loop` = ms(t$first_ms),
+    `Sent per loop` = mb(t$staged_bytes),
+    `Private memory per worker` = sprintf("%d MB", pmax(0L, as.integer(t$worker_private_mb))),
+    check.names = FALSE
+  ),
+  align = "llrrrr",
+  caption = "Per loop: median of 10 loops after a warm-up. First loop: includes sharing the data and, with worker_copy, making the copies. Sent per loop: bytes serialized into shared memory for the loop. Private memory per worker: memory unique to each worker (USS) while it holds the data, above an idle worker."
+)
+```
+
+How to read this:
+
+* **Memory.** The default export holds no copy in the workers, at the cost of
+  writing the data into shared memory again for every loop. `share = TRUE`
+  writes it once, but each worker ends up with a private copy anyway once the
+  loop body uses `[` on it. With `worker_copy = TRUE` those copies are made
+  deliberately, as plain vectors, which makes `[` 2--3 times faster. doMC never
+  copies the data, since the forked workers only read it.
+* **Speed.** With `share = TRUE, worker_copy = TRUE`, doMizu is the fastest of
+  the four, ahead of doMC, because a loop then only sends a small reference to
+  workers that are already running.
+* **Loop bodies that don't subset.** If the loop body only uses whole-vector
+  functions such as `sum()` or `colSums()`, `share = TRUE` stays zero-copy in
+  the workers too: leave `worker_copy` off.
+
+## Measuring
+
+Times are medians from `bench::mark()` after a warm-up loop. CPU use is
+measured exactly, not sampled: the CPU time of the main R process, its reaped
+child processes (doMC's forks) and the mizu workers (via
+`ps::ps_cpu_times()`), divided by wall time. Private memory is each worker's
+unique set size (`ps::ps_memory_full_info()`), which excludes pages it shares
+with other processes, such as fork's copy-on-write pages and shared memory.
+Memory is measured on fresh workers, after one loop and a garbage collection,
+so that leftovers from the timing runs don't count.

@@ -1,0 +1,36 @@
+Package: doMizu
+Title: Foreach Parallel Adaptor for 'mizu'
+Version: 0.0.0.9000
+Authors@R:
+    person("Michael", "Mayer", , "michael.mayer@posit.co", role = c("aut", "cre"))
+Description: Provides a parallel backend for the '%dopar%' function of the
+    'foreach' package, running loops on a persistent 'mizu' worker pool over
+    shared memory. A whole loop becomes a single parallel map: the loop body
+    is byte-compiled and staged once, iteration results are combined with an
+    exact replica of 'foreach' semantics, and large exported data can be
+    passed zero-copy via 'mori'.
+License: MIT + file LICENSE
+URL: https://github.com/sol-eng/doMizu
+BugReports: https://github.com/sol-eng/doMizu/issues
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+Depends:
+    R (>= 4.1.0)
+Imports:
+    codetools,
+    compiler,
+    foreach (>= 1.5.2),
+    iterators,
+    mizu (>= 0.1.1),
+    stats,
+    utils
+Suggests:
+    ggplot2,
+    knitr,
+    mori (>= 0.2.2),
+    rmarkdown,
+    testthat (>= 3.0.0),
+    withr
+Config/testthat/edition: 3
+VignetteBuilder: knitr
+Config/roxygen2/version: 8.1.2
