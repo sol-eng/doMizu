@@ -14,11 +14,13 @@
 #    large exported vectors/matrices/data frames are shared automatically;
 #    the share is cached here (identical() is a pointer check for the same
 #    object), keeping only the most recent loop's.
-#  * On a worker, the first `[` on a mori vector materializes a private copy
-#    of the *whole* object, and `[` then still runs element-wise through
-#    ALTREP (~4 ms vs ~1.4 ms per 6 MB column; r-lib/mori#60). sum() stays
-#    zero-copy and fast (colSums() copies too) -> opt-in `worker_copy = TRUE`: cache a plain copy
-#    (.subset() + attributes) instead of the mapping.
+#  * On a worker, with mori 0.2.2, the first `[` on a mori vector
+#    materializes a private copy of the *whole* object (fixed in mori dev,
+#    0.2.2.9000), and `[` runs element-wise through ALTREP either way (~4 ms
+#    vs ~1.4 ms per 6 MB column; r-lib/mori#60). sum() stays zero-copy and
+#    fast; base R's colSums() copies (it asks for a writable REAL(x)).
+#    -> opt-in `worker_copy = TRUE`: cache a plain copy (.subset() +
+#    attributes) instead of the mapping.
 
 the <- new.env(parent = emptyenv())
 
