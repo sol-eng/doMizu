@@ -85,18 +85,21 @@ foreach(j = 1:64, .combine = c, .options.mizu = list(share = TRUE, worker_copy =
   sum(bigmat[, j])
 ```
 
-Two mori behaviours (mori 0.2.2) are worth knowing about:
+Two mori behaviours are worth knowing about:
 
-- The first `[` on a shared vector in a worker copies the whole vector
+- With mori 0.2.2 (CRAN), the first `[` on a shared vector in a worker
+  copies the whole vector. mori’s development version fixes this
   ([r-lib/mori#59](https://github.com/r-lib/mori/issues/59)).
-- After that, `[` on it is still 2–3 times slower than on a plain vector
+- `[` on a shared vector is 2–3 times slower than on a plain vector
   ([r-lib/mori#60](https://github.com/r-lib/mori/issues/60)).
 
-`worker_copy = TRUE` works around both by making one plain copy per
-worker. If your loop body only uses functions such as
+`worker_copy = TRUE` makes one plain copy per worker, which avoids both.
+If your loop body only uses functions such as
 [`sum()`](https://rdrr.io/r/base/sum.html) that read the data without
-copying it, leave it off: the data then stays truly zero-copy.
-([`colSums()`](https://rdrr.io/r/base/colSums.html) does copy it.)
+copying it, or you use mori’s development version and memory matters
+more than speed, leave it off: the data then stays zero-copy. (Base R’s
+[`colSums()`](https://rdrr.io/r/base/colSums.html) copies shared data
+whatever the mori version.)
 
 ## Performance
 

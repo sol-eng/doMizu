@@ -473,6 +473,7 @@ splitting the iterations into fixed blocks cost doMC more than the extra
 workers gain. The 50 ms loop reaches 27x with doMizu and 14x with doMC;
 with only 64 iterations for 32 workers, how evenly the iterations are
 spread starts to matter for both.</p>
+<p><img src="benchmarks_files/figure-html/scaling-big-1.png" class="r-plt" alt="Line charts of speedup over sequential execution against 1 to 32 workers on the largest machine, for the 1 ms and 50 ms loops. doMizu and mizu_map stay close to perfect scaling up to 32 workers; doMC levels off from 16 workers on." width="672"></p>
 <table class="table">
 <caption>Speedup over sequential %do%, by number of workers.</caption>
 <colgroup>
@@ -743,10 +744,11 @@ writing the data again, and for every worker’s copy.</li>
 <li>
 <strong>doMizu, <code>share = TRUE</code>:</strong> the export is
 shared once with <code><a href="https://rdrr.io/pkg/mori/man/share.html" class="external-link">mori::share()</a></code> and reused while it is
-unchanged, so a loop sends only a small reference. But the first
-<code>[</code> on a shared vector makes each worker a private copy of
-the whole vector (<a href="https://github.com/r-lib/mori/issues/59" class="external-link">r-lib/mori#59</a>), and
-<code>[</code> on it stays slower than on a plain vector (<a href="https://github.com/r-lib/mori/issues/60" class="external-link">r-lib/mori#60</a>).</li>
+unchanged, so a loop sends only a small reference. But with mori 0.2.2,
+the first <code>[</code> on a shared vector makes each worker a private
+copy of the whole vector (<a href="https://github.com/r-lib/mori/issues/59" class="external-link">r-lib/mori#59</a>, fixed
+in mori’s development version, see <a href="#with-moris-development-version">below</a>), and <code>[</code> on
+it stays slower than on a plain vector (<a href="https://github.com/r-lib/mori/issues/60" class="external-link">r-lib/mori#60</a>).</li>
 <li>
 <strong>doMizu,
 <code>share = TRUE, worker_copy = TRUE</code>:</strong> each worker
@@ -928,14 +930,14 @@ data, above an idle worker.</caption>
 <p>How to read this:</p>
 <ul>
 <li>
-<strong>Memory.</strong> With a loop body that subsets the data,
-every doMizu variant ends up with one private copy of it per worker: the
-default export copies it in every loop, <code>share = TRUE</code> copies
-it at the first <code>[</code>, and <code>worker_copy = TRUE</code>
-copies it once, deliberately, as a plain vector, which makes
-<code>[</code> 2–3 times faster. doMC never copies the data, since the
-forked workers only read it: when memory is tight, doMC is the frugal
-choice.</li>
+<strong>Memory.</strong> With a loop body that subsets the data and
+mori 0.2.2, every doMizu variant ends up with one private copy of it per
+worker: the default export copies it in every loop,
+<code>share = TRUE</code> copies it at the first <code>[</code>, and
+<code>worker_copy = TRUE</code> copies it once, deliberately, as a plain
+vector, which makes <code>[</code> 2–3 times faster. doMC never copies
+the data, since the forked workers only read it: when memory is tight,
+doMC is the frugal choice.</li>
 <li>
 <strong>Speed.</strong> With
 <code>share = TRUE, worker_copy = TRUE</code>, doMizu is the fastest of
@@ -947,8 +949,111 @@ only uses functions that read the data without copying it, such as
 <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code>, <code>share = TRUE</code> stays zero-copy in the
 workers: leave <code>worker_copy</code> off. Not every whole-vector
 function qualifies: <code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums()</a></code>, for one, also makes each
-worker a private copy of a shared matrix.</li>
+worker a private copy of a shared matrix. That is a base R issue, not a
+mori one: R’s <code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums()</a></code> asks for write access to the data,
+although it only reads it, and write access to shared data forces a
+copy. <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> asks for read access only.</li>
 </ul>
+<div class="section level3">
+<h3 id="with-moris-development-version">With mori’s development version<a class="anchor" aria-label="anchor" href="#with-moris-development-version"></a>
+</h3>
+<p>mori’s development version (0.2.2.9000) fixes the copy at the first
+<code>[</code>. The same benchmark on the Apple M4 Pro, with mori 0.2.2
+from CRAN and with mori 0.2.2.9000, 8 workers:</p>
+<table style="width:100%;" class="table">
+<caption>share = TRUE with mori from CRAN and mori’s development
+version, on the same machine. Measured as above.</caption>
+<colgroup>
+<col width="8%">
+<col width="23%">
+<col width="13%">
+<col width="10%">
+<col width="13%">
+<col width="30%">
+</colgroup>
+<thead><tr class="header">
+<th align="left">Data</th>
+<th align="left">Variant</th>
+<th align="left">mori</th>
+<th align="right">Per loop</th>
+<th align="right">First loop</th>
+<th align="right">Private memory per worker</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">50 MB</td>
+<td align="left">share = TRUE</td>
+<td align="left">0.2.2</td>
+<td align="right">8.00 ms</td>
+<td align="right">29 ms</td>
+<td align="right">52 MB</td>
+</tr>
+<tr class="even">
+<td align="left">50 MB</td>
+<td align="left">share = TRUE</td>
+<td align="left">0.2.2.9000</td>
+<td align="right">7.65 ms</td>
+<td align="right">18 ms</td>
+<td align="right">2 MB</td>
+</tr>
+<tr class="odd">
+<td align="left">50 MB</td>
+<td align="left">share + worker_copy</td>
+<td align="left">0.2.2</td>
+<td align="right">5.14 ms</td>
+<td align="right">59 ms</td>
+<td align="right">51 MB</td>
+</tr>
+<tr class="even">
+<td align="left">50 MB</td>
+<td align="left">share + worker_copy</td>
+<td align="left">0.2.2.9000</td>
+<td align="right">5.18 ms</td>
+<td align="right">57 ms</td>
+<td align="right">51 MB</td>
+</tr>
+<tr class="odd">
+<td align="left">400 MB</td>
+<td align="left">share = TRUE</td>
+<td align="left">0.2.2</td>
+<td align="right">51 ms</td>
+<td align="right">167 ms</td>
+<td align="right">398 MB</td>
+</tr>
+<tr class="even">
+<td align="left">400 MB</td>
+<td align="left">share = TRUE</td>
+<td align="left">0.2.2.9000</td>
+<td align="right">46 ms</td>
+<td align="right">77 ms</td>
+<td align="right">0 MB</td>
+</tr>
+<tr class="odd">
+<td align="left">400 MB</td>
+<td align="left">share + worker_copy</td>
+<td align="left">0.2.2</td>
+<td align="right">29 ms</td>
+<td align="right">204 ms</td>
+<td align="right">399 MB</td>
+</tr>
+<tr class="even">
+<td align="left">400 MB</td>
+<td align="left">share + worker_copy</td>
+<td align="left">0.2.2.9000</td>
+<td align="right">31 ms</td>
+<td align="right">204 ms</td>
+<td align="right">400 MB</td>
+</tr>
+</tbody>
+</table>
+<p>With the development version, <code>share = TRUE</code> keeps the
+data zero-copy in the workers even when the loop body subsets it: no
+private copy, and a faster first loop. Each <code>[</code> is still
+slower on shared data than on a plain vector (<a href="https://github.com/r-lib/mori/issues/60" class="external-link">r-lib/mori#60</a> is
+open), so <code>worker_copy = TRUE</code> stays the fastest per loop.
+From the next mori release on, it trades one copy of the data per worker
+for that speed.</p>
+</div>
 </div>
 <div class="section level2">
 <h2 id="measuring">Measuring<a class="anchor" aria-label="anchor" href="#measuring"></a>

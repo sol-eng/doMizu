@@ -80,10 +80,18 @@ vectors, matrices and data frames at least this large are shared with
 Objects you <code>share()</code> yourself are always sent zero-copy.</p></li>
 <li><p><code>worker_copy</code>: <code>TRUE</code> makes each worker turn shared data into one plain,
 private copy, cached across loops. Subsetting a plain vector with <code>[</code> is
-2–3 times faster than subsetting a shared one, and the first <code>[</code> on a
-shared vector copies it in full anyway (mori 0.2.2). Loops that only use
-whole-vector functions such as <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> are better off without it.</p></li>
+2–3 times faster than subsetting a shared one, and with mori 0.2.2 the
+first <code>[</code> on a shared vector copies it in full anyway (fixed in mori's
+development version). Loops that only use whole-vector functions such as
+<code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> are better off without it.</p></li>
 </ul></div>
+    <div class="section level2">
+    <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>
+    <div class="dont-index"><p>Useful links:</p><ul><li><p><a href="https://sol-eng.github.io/doMizu/">https://sol-eng.github.io/doMizu/</a></p></li>
+<li><p><a href="https://github.com/sol-eng/doMizu" class="external-link">https://github.com/sol-eng/doMizu</a></p></li>
+<li><p>Report bugs at <a href="https://github.com/sol-eng/doMizu/issues" class="external-link">https://github.com/sol-eng/doMizu/issues</a></p></li>
+</ul></div>
+    </div>
     <div class="section level2">
     <h2 id="author">Author<a class="anchor" aria-label="anchor" href="#author"></a></h2>
     <p><strong>Maintainer</strong>: Michael Mayer <a href="mailto:michael.mayer@posit.co">michael.mayer@posit.co</a></p>

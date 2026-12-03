@@ -149,6 +149,11 @@ workers gain. The 50 ms loop reaches 27x with doMizu and 14x with doMC;
 with only 64 iterations for 32 workers, how evenly the iterations are
 spread starts to matter for both.
 
+![Line charts of speedup over sequential execution against 1 to 32
+workers on the largest machine, for the 1 ms and 50 ms loops. doMizu and
+mizu_map stay close to perfect scaling up to 32 workers; doMC levels off
+from 16 workers on.](benchmarks_files/figure-html/scaling-big-1.png)
+
 | Platform | Loop | Backend | 1 | 2 | 4 | 8 | 16 | 24 | 32 |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|
 | Apple M4 Pro | 10,000 tiny iterations | doMizu | 97.4x | 119.9x | 203.8x | 191.9x |  |  |  |
@@ -195,11 +200,13 @@ The backends get `bigmat` to the workers in different ways:
   data again, and for every worker’s copy.
 - **doMizu, `share = TRUE`:** the export is shared once with
   [`mori::share()`](https://rdrr.io/pkg/mori/man/share.html) and reused
-  while it is unchanged, so a loop sends only a small reference. But the
-  first `[` on a shared vector makes each worker a private copy of the
-  whole vector
-  ([r-lib/mori#59](https://github.com/r-lib/mori/issues/59)), and `[` on
-  it stays slower than on a plain vector
+  while it is unchanged, so a loop sends only a small reference. But
+  with mori 0.2.2, the first `[` on a shared vector makes each worker a
+  private copy of the whole vector
+  ([r-lib/mori#59](https://github.com/r-lib/mori/issues/59), fixed in
+  mori’s development version, see
+  [below](#with-moris-development-version)), and `[` on it stays slower
+  than on a plain vector
   ([r-lib/mori#60](https://github.com/r-lib/mori/issues/60)).
 - **doMizu, `share = TRUE, worker_copy = TRUE`:** each worker makes one
   plain copy of the shared data the first time it sees it, and keeps it
@@ -237,13 +244,13 @@ above an idle worker. {.table}
 
 How to read this:
 
-- **Memory.** With a loop body that subsets the data, every doMizu
-  variant ends up with one private copy of it per worker: the default
-  export copies it in every loop, `share = TRUE` copies it at the first
-  `[`, and `worker_copy = TRUE` copies it once, deliberately, as a plain
-  vector, which makes `[` 2–3 times faster. doMC never copies the data,
-  since the forked workers only read it: when memory is tight, doMC is
-  the frugal choice.
+- **Memory.** With a loop body that subsets the data and mori 0.2.2,
+  every doMizu variant ends up with one private copy of it per worker:
+  the default export copies it in every loop, `share = TRUE` copies it
+  at the first `[`, and `worker_copy = TRUE` copies it once,
+  deliberately, as a plain vector, which makes `[` 2–3 times faster.
+  doMC never copies the data, since the forked workers only read it:
+  when memory is tight, doMC is the frugal choice.
 - **Speed.** With `share = TRUE, worker_copy = TRUE`, doMizu is the
   fastest of the four, ahead of doMC, because a loop then only sends a
   small reference to workers that are already running.
@@ -253,7 +260,40 @@ How to read this:
   zero-copy in the workers: leave `worker_copy` off. Not every
   whole-vector function qualifies:
   [`colSums()`](https://rdrr.io/r/base/colSums.html), for one, also
-  makes each worker a private copy of a shared matrix.
+  makes each worker a private copy of a shared matrix. That is a base R
+  issue, not a mori one: R’s
+  [`colSums()`](https://rdrr.io/r/base/colSums.html) asks for write
+  access to the data, although it only reads it, and write access to
+  shared data forces a copy. [`sum()`](https://rdrr.io/r/base/sum.html)
+  asks for read access only.
+
+### With mori’s development version
+
+mori’s development version (0.2.2.9000) fixes the copy at the first `[`.
+The same benchmark on the Apple M4 Pro, with mori 0.2.2 from CRAN and
+with mori 0.2.2.9000, 8 workers:
+
+| Data | Variant | mori | Per loop | First loop | Private memory per worker |
+|:---|:---|:---|---:|---:|---:|
+| 50 MB | share = TRUE | 0.2.2 | 8.00 ms | 29 ms | 52 MB |
+| 50 MB | share = TRUE | 0.2.2.9000 | 7.65 ms | 18 ms | 2 MB |
+| 50 MB | share + worker_copy | 0.2.2 | 5.14 ms | 59 ms | 51 MB |
+| 50 MB | share + worker_copy | 0.2.2.9000 | 5.18 ms | 57 ms | 51 MB |
+| 400 MB | share = TRUE | 0.2.2 | 51 ms | 167 ms | 398 MB |
+| 400 MB | share = TRUE | 0.2.2.9000 | 46 ms | 77 ms | 0 MB |
+| 400 MB | share + worker_copy | 0.2.2 | 29 ms | 204 ms | 399 MB |
+| 400 MB | share + worker_copy | 0.2.2.9000 | 31 ms | 204 ms | 400 MB |
+
+share = TRUE with mori from CRAN and mori’s development version, on the
+same machine. Measured as above. {.table style="width:100%;"}
+
+With the development version, `share = TRUE` keeps the data zero-copy in
+the workers even when the loop body subsets it: no private copy, and a
+faster first loop. Each `[` is still slower on shared data than on a
+plain vector ([r-lib/mori#60](https://github.com/r-lib/mori/issues/60)
+is open), so `worker_copy = TRUE` stays the fastest per loop. From the
+next mori release on, it trades one copy of the data per worker for that
+speed.
 
 ## Measuring
 
