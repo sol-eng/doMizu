@@ -7,3 +7,4 @@
 ^.*\.Rproj$
 ^air\.toml$
 ^bench$
+^\.github$

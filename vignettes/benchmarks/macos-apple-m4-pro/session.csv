@@ -1,9 +1,12 @@
 "key","value"
 "date","2026-12-03"
+"machine",NA
 "R","4.4.1"
 "platform","aarch64-apple-darwin20"
+"os","macOS 27.2.1"
 "cpu","Apple M4 Pro"
 "cores","14"
+"logical_cores","14"
 "workers","8"
 "mizu","0.1.1"
 "mori","0.2.2"

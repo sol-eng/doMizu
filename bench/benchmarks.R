@@ -1,19 +1,67 @@
 # Benchmarks behind vignette("benchmarks", package = "doMizu").
 #
 # Run with the package root as working directory (needs doMC, mori, bench and
-# ps; macOS or Linux), e.g. Rscript bench/benchmarks.R
-# Writes vignettes/benchmarks/{loops,data,session}.csv, which the vignette
-# reads. Takes a few minutes and up to ~8 GB of memory.
+# ps; macOS or Linux), e.g. Rscript bench/benchmarks.R. See bench/README.md.
+#
+# Writes vignettes/benchmarks/<label>/{loops,data,session}.csv, which the
+# vignette reads (one folder per machine). Takes 10-30 minutes and up to
+# ~8 GB of memory.
+#
+# Environment variables (all optional):
+#   DOMIZU_BENCH_MACHINE  free-text machine name for the vignette,
+#                         e.g. "AWS c7a.8xlarge"
+#   DOMIZU_BENCH_LABEL    output folder name (default: OS + CPU)
+#   DOMIZU_BENCH_SWEEP    worker counts for the scaling runs, e.g. "1,2,4,8,16,32"
+#                         (default: powers of two up to the physical cores)
+#   DOMIZU_BENCH_WORKERS  workers for the backend comparison and the big-data
+#                         runs (default: 8)
 suppressPackageStartupMessages({
   library(foreach)
   library(doMC)
   library(doMizu)
 })
 stopifnot(file.exists("DESCRIPTION"))
-out_dir <- file.path("vignettes", "benchmarks")
-W <- 8L # workers for the backend comparison and the big-data runs
-SWEEP <- c(1L, 2L, 4L, 8L) # worker counts for the scaling runs
-SWEEP <- SWEEP[SWEEP <= parallel::detectCores()]
+
+`%||%` <- function(x, y) if (is.null(x) || (length(x) == 1 && is.na(x))) y else x
+env_int <- function(name, default) {
+  x <- Sys.getenv(name)
+  if (!nzchar(x)) {
+    return(default)
+  }
+  as.integer(strsplit(x, "[, ]+")[[1]])
+}
+physical_cores <- parallel::detectCores(logical = FALSE)
+if (is.na(physical_cores)) physical_cores <- parallel::detectCores()
+W <- env_int("DOMIZU_BENCH_WORKERS", min(8L, physical_cores))
+SWEEP <- sort(unique(env_int(
+  "DOMIZU_BENCH_SWEEP",
+  2L^(0:floor(log2(physical_cores)))
+)))
+
+cpu <- tryCatch(
+  if (Sys.info()[["sysname"]] == "Darwin") {
+    system("sysctl -n machdep.cpu.brand_string", intern = TRUE)
+  } else {
+    trimws(sub(
+      ".*: ",
+      "",
+      grep("model name", readLines("/proc/cpuinfo"), value = TRUE)[1]
+    ))
+  },
+  error = function(e) NA_character_
+)
+os <- if (Sys.info()[["sysname"]] == "Darwin") "macos" else tolower(Sys.info()[["sysname"]])
+label <- Sys.getenv(
+  "DOMIZU_BENCH_LABEL",
+  paste(os, gsub("[^a-z0-9]+", "-", tolower(cpu %||% "unknown")), sep = "-")
+)
+label <- gsub("^-|-$", "", label)
+out_dir <- file.path("vignettes", "benchmarks", label)
+dir.create(out_dir, recursive = TRUE, showWarnings = FALSE)
+cat(sprintf(
+  "Writing to %s | %d physical cores | sweep %s | comparison at %d workers\n",
+  out_dir, physical_cores, paste(SWEEP, collapse = ","), W
+))
 
 # ---- measurement helpers ------------------------------------------------------
 
@@ -320,35 +368,29 @@ for (mb in c(50, 400)) {
 }
 
 # ---- write ------------------------------------------------------------------
-cpu <- tryCatch(
-  if (Sys.info()[["sysname"]] == "Darwin") {
-    system("sysctl -n machdep.cpu.brand_string", intern = TRUE)
-  } else {
-    sub(
-      ".*: ",
-      "",
-      grep("model name", readLines("/proc/cpuinfo"), value = TRUE)[1]
-    )
-  },
-  error = function(e) NA_character_
-)
 pkgs <- c("mizu", "mori", "foreach", "doMC", "doMizu")
 session <- data.frame(
   key = c(
     "date",
+    "machine",
     "R",
     "platform",
+    "os",
     "cpu",
     "cores",
+    "logical_cores",
     "workers",
     pkgs,
     "pool_startup_s"
   ),
   value = c(
     format(Sys.Date()),
+    Sys.getenv("DOMIZU_BENCH_MACHINE", NA_character_),
     as.character(getRversion()),
     R.version$platform,
+    utils::osVersion %||% NA_character_,
     cpu,
+    physical_cores,
     parallel::detectCores(),
     W,
     vapply(pkgs, \(p) as.character(packageVersion(p)), ""),

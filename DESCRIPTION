@@ -10,7 +10,7 @@ Description: Provides a parallel backend for the '%dopar%' function of the
     exact replica of 'foreach' semantics, and large exported data can be
     passed zero-copy via 'mori'.
 License: MIT + file LICENSE
-URL: https://github.com/sol-eng/doMizu
+URL: https://sol-eng.github.io/doMizu/, https://github.com/sol-eng/doMizu
 BugReports: https://github.com/sol-eng/doMizu/issues
 Encoding: UTF-8
 Roxygen: list(markdown = TRUE)
