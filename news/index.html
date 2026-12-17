@@ -7,7 +7,7 @@
 
     <a class="navbar-brand me-2" href="../index.html">doMizu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.1</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -30,11 +30,11 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/sol-eng/doMizu/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/sol-eng/doMizu/blob/v0.1.1/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
-<h2 class="pkg-version" data-toc-text="development version" id="domizu-development-version">doMizu (development version)<a class="anchor" aria-label="anchor" href="#domizu-development-version"></a></h2>
+<h2 class="pkg-version" data-toc-text="0.1.1" id="domizu-011">doMizu 0.1.1<a class="anchor" aria-label="anchor" href="#domizu-011"></a></h2>
 <ul><li>doMizu now requires mori 0.3.0 or later for <code>share = TRUE</code>. With it, shared data stays zero-copy in the workers even when the loop body subsets it with <code>[</code>, so the documentation no longer describes the copy that mori 0.2.2 made at the first <code>[</code>.</li>
 <li>
 <code><a href="../articles/benchmarks.html">vignette("benchmarks")</a></code> is re-run with mizu 0.1.1 and mori 0.3.0, on an Apple M4 Pro and on a 64-core AWS c6i.32xlarge, replacing the 32-core c7a.8xlarge results. The section on mori’s development version is gone.</li>
