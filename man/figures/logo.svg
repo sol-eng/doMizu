@@ -1,9 +1,9 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 600" width="520" height="600" role="img" aria-label="doMizu hex sticker: one stream splits into four parallel streams, each carrying an orange drop, and merges again">
-<path d="M 260.0 10.4 L 511.0 155.2 L 511.0 444.8 L 260.0 589.6 L 9.0 444.8 L 9.0 155.2 Z" fill="#111C26" stroke="#447099" stroke-width="18" stroke-linejoin="round"/>
-<path d="M 78 238 C 128 238, 130 175, 176 175 q 17.5 -24 35 0 t 35 0 t 35 0 t 35 0 t 35 0 t 35 0 C 416 175, 422 175, 452 175" fill="none" stroke="#7394B2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M 78 238 C 128 238, 130 217, 176 217 q 17.5 24 35 0 t 35 0 t 35 0 t 35 0 t 35 0 t 35 0 C 416 217, 422 217, 452 217" fill="none" stroke="#A1B7CB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M 78 238 C 128 238, 130 259, 176 259 q 17.5 -24 35 0 t 35 0 t 35 0 t 35 0 t 35 0 t 35 0 C 416 259, 422 259, 452 259" fill="none" stroke="#A1B7CB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M 78 238 C 128 238, 130 301, 176 301 q 17.5 24 35 0 t 35 0 t 35 0 t 35 0 t 35 0 t 35 0 C 416 301, 422 301, 452 301" fill="none" stroke="#7394B2" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 260.0 10.4 L 511.0 155.2 L 511.0 444.8 L 260.0 589.6 L 9.0 444.8 L 9.0 155.2 Z" fill="#22384C" stroke="#447099" stroke-width="18" stroke-linejoin="round"/>
+<path d="M 78 238 C 128 238, 130 175, 176 175 q 17.5 -24 35 0 t 35 0 t 35 0 t 35 0 t 35 0 t 35 0 C 416 175, 422 175, 452 175" fill="none" stroke="#A1B7CB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 78 238 C 128 238, 130 217, 176 217 q 17.5 24 35 0 t 35 0 t 35 0 t 35 0 t 35 0 t 35 0 C 416 217, 422 217, 452 217" fill="none" stroke="#D0DBE5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 78 238 C 128 238, 130 259, 176 259 q 17.5 -24 35 0 t 35 0 t 35 0 t 35 0 t 35 0 t 35 0 C 416 259, 422 259, 452 259" fill="none" stroke="#D0DBE5" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+<path d="M 78 238 C 128 238, 130 301, 176 301 q 17.5 24 35 0 t 35 0 t 35 0 t 35 0 t 35 0 t 35 0 C 416 301, 422 301, 452 301" fill="none" stroke="#A1B7CB" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="452" cy="175" r="12" fill="#EE6331"/>
 <circle cx="452" cy="217" r="12" fill="#EE6331"/>
 <circle cx="452" cy="259" r="12" fill="#EE6331"/>
