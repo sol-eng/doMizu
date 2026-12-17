@@ -8,3 +8,4 @@
 ^air\.toml$
 ^bench$
 ^\.github$
+^cran-comments\.md$

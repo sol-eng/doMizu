@@ -1,5 +1,6 @@
 # doMizu (development version)
 
+* Preparation for the first CRAN release: Posit Software, PBC is now listed as copyright holder and funder, and the README shows how to install from CRAN.
 # doMizu 0.1.1
 
 * doMizu now requires mori 0.3.0 or later for `share = TRUE`. With it, shared data stays zero-copy in the workers even when the loop body subsets it with `[`, so the documentation no longer describes the copy that mori 0.2.2 made at the first `[`.
