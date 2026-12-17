@@ -1,6 +1,6 @@
 # Changelog
 
-## doMizu 0.0.0.9000
+## doMizu 0.1.0
 
 - Initial version: a foreach `%dopar%` backend for mizu worker pools,
   with automatic export of globals, reproducible per-iteration random
