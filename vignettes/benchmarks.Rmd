@@ -278,7 +278,7 @@ doMizu and `r sp("doMC", "coarse")` with doMC; with only 64 iterations for
 `r max(s$workers)` workers, how evenly the iterations are spread starts to
 matter for both.
 
-```{r scaling-big, eval = has_ggplot && multi, fig.height = 4.2, fig.alt = "Line charts of speedup over sequential execution against 1 to 32 workers on the largest machine, for the 1 ms and 50 ms loops. doMizu and mizu_map stay close to perfect scaling up to 32 workers; doMC levels off from 16 workers on."}
+```{r scaling-big, eval = has_ggplot && multi, fig.height = 4.2, fig.alt = "Line charts of speedup over sequential execution against the number of workers on the largest machine, for the 1 ms and 50 ms loops. doMizu and mizu_map keep gaining up to the highest worker count; doMC gains much less and levels off at the higher worker counts."}
 b <- s[s$platform == big_plat & s$workload != "fine", ]
 b_workers <- sort(unique(b$workers))
 ends <- b[b$workers == max(b$workers), ]
@@ -355,15 +355,12 @@ The backends get `bigmat` to the workers in different ways:
   again, and for every worker's copy.
 * **doMizu, `share = TRUE`:** the export is shared once with
   `mori::share()` and reused while it is unchanged, so a loop sends only a
-  small reference. But with mori 0.2.2, the first `[` on a shared vector
-  makes each worker a private copy of the whole vector
-  ([r-lib/mori#59](https://github.com/r-lib/mori/issues/59), fixed in mori's
-  development version, see [below](#with-moris-development-version)), and
-  `[` on it stays slower than on a plain vector
-  ([r-lib/mori#60](https://github.com/r-lib/mori/issues/60)).
+  small reference. The workers map the shared memory and read it in place,
+  without copying it, but `[` on shared data is slower than on a plain
+  vector.
 * **doMizu, `share = TRUE, worker_copy = TRUE`:** each worker makes one plain
   copy of the shared data the first time it sees it, and keeps it across
-  loops.
+  loops, to get the speed of `[` on a plain vector.
 
 ```{r data-plot, fig.height = 3.4 * n_plat, fig.alt = "Bar charts of median time per loop for four ways of getting a 50 MB and a 400 MB matrix to the workers. With share and worker_copy doMizu is fastest; the default copied export is slowest at 400 MB."}
 data$variant <- sub("doMizu, copied", "doMizu, default", data$variant, fixed = TRUE)
@@ -407,75 +404,25 @@ knitr::kable(
 
 How to read this:
 
-* **Memory.** With a loop body that subsets the data and mori 0.2.2, every
-  doMizu variant ends up with one private copy of it per worker: the default
-  export copies it in every loop, `share = TRUE` copies it at the first `[`,
-  and
-  `worker_copy = TRUE` copies it once, deliberately, as a plain vector, which
-  makes `[` 2--3 times faster. doMC never copies the data, since the forked
-  workers only read it: when memory is tight, doMC is the frugal choice.
+* **Memory.** The default export gives every worker a private copy of the
+  data, in every loop. With `share = TRUE`, the workers read the same shared
+  memory and need next to no private memory of their own, like doMC's forked
+  workers, even when the loop body subsets the data with `[`.
+  `worker_copy = TRUE` copies it once per worker, deliberately, as a plain
+  vector: that is the price of the faster `[`.
 * **Speed.** With `share = TRUE, worker_copy = TRUE`, doMizu is the fastest of
   the four, ahead of doMC, because a loop then only sends a small reference to
-  workers that are already running.
+  workers that are already running. `share = TRUE` alone is slower per loop,
+  because `[` on shared data is slower, but it is usually still faster than
+  doMC and needs no extra memory.
 * **Loop bodies that don't subset.** If the loop body only uses functions
-  that read the data without copying it, such as `sum()`, `share = TRUE`
-  stays zero-copy in the workers: leave `worker_copy` off. Not every
+  that read the data without copying it, such as `sum()`, there is nothing
+  to gain from `worker_copy`: leave it off. Not every
   whole-vector function qualifies: `colSums()`, for one, also makes each
   worker a private copy of a shared matrix. That is a base R issue, not a
   mori one: R's `colSums()` asks for write access to the data, although it
   only reads it, and write access to shared data forces a copy. `sum()` asks
   for read access only.
-
-### With mori's development version
-
-```{r mori-dev-setup, include = FALSE}
-dev_dir <- "mori-dev"
-has_dev <- has_ggplot && dir.exists(dev_dir)
-if (has_dev) {
-  dev <- read_platform(dev_dir)
-  dev_data <- read.csv(file.path(dev_dir, "data.csv"))
-  # the CRAN-mori run on the same machine
-  cran_plat <- Filter(\(p) identical(p$cpu, dev$cpu), platforms)[[1]]
-  cran_data <- read.csv(file.path(cran_plat$dir, "data.csv"))
-}
-```
-
-```{r mori-dev-text, eval = has_dev, results = "asis"}
-cat(sprintf(
-  "mori's development version (%s) fixes the copy at the first `[`. The same
-benchmark on the %s, with mori %s from CRAN and with mori %s, %d workers:\n",
-  dev$mori, cran_plat$label, cran_plat$mori, dev$mori, as.integer(dev$workers)
-))
-```
-
-```{r mori-dev-table, eval = has_dev}
-keep <- c("doMizu, share = TRUE", "doMizu, share + worker_copy")
-both <- rbind(
-  cbind(mori = cran_plat$mori, cran_data[cran_data$variant %in% keep, ]),
-  cbind(mori = dev$mori, dev_data[dev_data$variant %in% keep, ])
-)
-both <- both[order(both$size_mb, match(both$variant, keep), both$mori), ]
-knitr::kable(
-  data.frame(
-    Data = sprintf("%d MB", both$size_mb),
-    Variant = sub("doMizu, ", "", both$variant, fixed = TRUE),
-    mori = both$mori,
-    `Per loop` = ms(both$median_ms),
-    `First loop` = ms(both$first_ms),
-    `Private memory per worker` = sprintf("%d MB", pmax(0L, as.integer(both$worker_private_mb))),
-    check.names = FALSE
-  ),
-  align = "lllrrr",
-  caption = "share = TRUE with mori from CRAN and mori's development version, on the same machine. Measured as above."
-)
-```
-
-With the development version, `share = TRUE` keeps the data zero-copy in the
-workers even when the loop body subsets it: no private copy, and a faster
-first loop. Each `[` is still slower on shared data than on a plain vector
-([r-lib/mori#60](https://github.com/r-lib/mori/issues/60) is open), so
-`worker_copy = TRUE` stays the fastest per loop. From the next mori release
-on, it trades one copy of the data per worker for that speed.
 
 ## Measuring
 
@@ -506,7 +453,7 @@ It writes `loops.csv`, `data.csv` and `session.csv` to a new folder
 there. Environment variables adjust a run:
 
 * `DOMIZU_BENCH_MACHINE`: a name for the machine, used as the platform label
-  here (for example `"AWS c7a.8xlarge"`). Default: the CPU model.
+  here (for example `"AWS c6i.32xlarge"`). Default: the CPU model.
 * `DOMIZU_BENCH_LABEL`: the folder name. Default: the OS and CPU model, such as
   `macos-apple-m4-pro`.
 * `DOMIZU_BENCH_SWEEP`: worker counts for the scaling sweep, such as
