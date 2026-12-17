@@ -27,7 +27,7 @@ Imports:
 Suggests:
     ggplot2,
     knitr,
-    mori (>= 0.2.2),
+    mori (>= 0.3.0),
     rmarkdown,
     testthat (>= 3.0.0),
     withr

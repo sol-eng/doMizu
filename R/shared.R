@@ -2,10 +2,9 @@
 #
 # A mori::share()d object crosses to the workers as a ~166-byte identifier and
 # is mapped zero-copy. Four wrinkles, handled here:
-#  * mori 0.2.2: after `[`, `[[` or colSums() on the shared object in *this*
-#    process it still reports is_shared() but serializes in full (e.g. 400 MB)
+#  * After `[`, `[[` or colSums() on the shared object in *this* process it
+#    can still report is_shared() but serialize in full (e.g. 400 MB)
 #    -> ship a fresh handle, map_shared(shared_name(x)), which is cheap.
-#    (r-lib/mori#59)
 #  * Every map deserializes, so maps the region afresh on each worker, and
 #    each loop page-faults through the data again (~1 GB/s per worker on
 #    macOS) -> workers cache their mapping (keyed by region name) across
@@ -14,11 +13,10 @@
 #    large exported vectors/matrices/data frames are shared automatically;
 #    the share is cached here (identical() is a pointer check for the same
 #    object), keeping only the most recent loop's.
-#  * On a worker, with mori 0.2.2, the first `[` on a mori vector
-#    materializes a private copy of the *whole* object (fixed in mori dev,
-#    0.2.2.9000), and `[` runs element-wise through ALTREP either way (~4 ms
-#    vs ~1.4 ms per 6 MB column; r-lib/mori#60). sum() stays zero-copy and
-#    fast; base R's colSums() copies (it asks for a writable REAL(x)).
+#  * On a worker, `[` on a mori vector stays zero-copy but is slower than on
+#    a plain vector (~4 ms vs ~1.8 ms per 6 MB column on an M4 Pro, mori
+#    0.3.0). sum() stays zero-copy and fast; base R's colSums() copies (it
+#    asks for a writable REAL(x)).
 #    -> opt-in `worker_copy = TRUE`: cache a plain copy (.subset() +
 #    attributes) instead of the mapping.
 

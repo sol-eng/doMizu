@@ -14,7 +14,7 @@ test_that("shared objects reach the workers zero-copy", {
 
 test_that("a shared object touched in this process still ships as a reference", {
   mat_s <- mori::share(mat)
-  invisible(mat_s[, 1]) # materializes mat_s here (r-lib/mori#59)
+  invisible(colSums(mat_s)) # base R's colSums() materializes mat_s here
   env <- build_exports(foreach(j = 1:8), quote(mat_s[, j]), environment())
   expect_lt(length(serialize(get("mat_s", env), NULL)), 1000)
 })

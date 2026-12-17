@@ -63,7 +63,7 @@ Pass options as `foreach(..., .options.mizu = list(...))`:
 | `n_chunks` | Scheduling granularity, passed to `mizu_map(.n_chunks = )`. |
 | `template` | A prototype result, e.g. `numeric(1)`. Results are written straight into shared memory. Needs `.errorhandling = "stop"`. |
 | `share` | `TRUE` (or a size in bytes; `TRUE` means 1 MB) shares large exported vectors, matrices and data frames with `mori::share()`. |
-| `worker_copy` | `TRUE` makes each worker keep one plain copy of shared data across loops, which makes `[` 2--3 times faster. |
+| `worker_copy` | `TRUE` makes each worker keep one plain copy of shared data across loops, which makes `[` faster at the cost of one copy per worker. |
 | `fast` | `FALSE` uses foreach's own iterator and accumulator (for comparison). |
 
 ## Big data with mori
@@ -78,35 +78,31 @@ foreach(j = 1:64, .combine = c, .options.mizu = list(share = TRUE, worker_copy =
   sum(bigmat[, j])
 ```
 
-Two mori behaviours are worth knowing about:
-
-* With mori 0.2.2 (CRAN), the first `[` on a shared vector in a worker copies
-  the whole vector. mori's development version fixes this
-  ([r-lib/mori#59](https://github.com/r-lib/mori/issues/59)).
-* `[` on a shared vector is 2--3 times slower than on a plain vector
-  ([r-lib/mori#60](https://github.com/r-lib/mori/issues/60)).
-
-`worker_copy = TRUE` makes one plain copy per worker, which avoids both. If
-your loop body only uses functions such as `sum()` that read the data without
-copying it, or you use mori's development version and memory matters more
-than speed, leave it off: the data then stays zero-copy. (Base R's
-`colSums()` copies shared data whatever the mori version.)
+With `share = TRUE` the data stays zero-copy in the workers, even when the
+loop body subsets it with `[`. Subsetting shared data is slower than
+subsetting a plain vector, though: `worker_copy = TRUE` makes one plain copy
+per worker, which made the loop above 1.3 to 1.7 times faster in the
+[benchmarks](https://sol-eng.github.io/doMizu/articles/benchmarks.html), for
+the price of that copy. If memory matters more than speed, or your loop body
+only uses functions such as `sum()` that read the data without copying it,
+leave `worker_copy` off. (Base R's `colSums()` copies shared data either
+way.)
 
 ## Performance
 
 Median times on an Apple M4 Pro (14 cores) with 8 workers, R 4.4.1, mizu
-0.1.1:
+0.1.1, mori 0.3.0:
 
 | Loop | `%do%` | doMC | doMizu |
 |---|---|---|---|
-| 10,000 × `sqrt(i)` | 419 ms | 410 ms | 2.2 ms |
-| 2,000 × ~1 ms of work | 2,088 ms | 431 ms | 271 ms |
-| 64 × ~50 ms of work | 3,239 ms | 546 ms | 439 ms |
-| 64 × column sum of a 50 MB global matrix | | 24 ms | 5.1 ms (`share`, `worker_copy`) |
-| 64 × column sum of a 400 MB global matrix | | 45 ms | 29 ms (`share`, `worker_copy`) |
+| 10,000 × `sqrt(i)` | 418 ms | 386 ms | 1.8 ms |
+| 2,000 × ~1 ms of work | 2,104 ms | 464 ms | 268 ms |
+| 64 × ~50 ms of work | 3,220 ms | 549 ms | 451 ms |
+| 64 × column sum of a 50 MB global matrix | | 25 ms | 5.1 ms (`share`, `worker_copy`) |
+| 64 × column sum of a 400 MB global matrix | | 44 ms | 30 ms (`share`, `worker_copy`) |
 
-The gap grows with the number of cores. On a 32-core AWS c7a.8xlarge, the
-2,000 × ~1 ms loop runs 30 times faster than `%do%` with 32 doMizu workers,
+The gap grows with the number of cores. On a 64-core AWS c6i.32xlarge, the
+2,000 × ~1 ms loop runs 54 times faster than `%do%` with 64 doMizu workers,
 and 6 times faster with doMC, which stops gaining beyond 16 workers.
 
 Starting a mizu pool is a one-off cost, not included above. See the
