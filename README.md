@@ -1,4 +1,4 @@
-# doMizu
+# doMizu <img src="man/figures/logo.png" align="right" height="139" alt="" />
 
 <!-- badges: start -->
 [![pkgdown](https://github.com/sol-eng/doMizu/actions/workflows/pkgdown.yaml/badge.svg)](https://github.com/sol-eng/doMizu/actions/workflows/pkgdown.yaml)
