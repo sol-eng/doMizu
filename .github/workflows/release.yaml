@@ -1,0 +1,123 @@
+# Cut a release from the Actions tab: Actions > release > Run workflow,
+# then enter the version number (e.g. 0.1.0).
+#
+# The workflow
+#   1. runs the full R CMD check matrix on main,
+#   2. sets the version in DESCRIPTION and NEWS.md, commits and tags it (v<version>),
+#   3. builds the source tarball and publishes a GitHub release with it attached,
+#      using the NEWS.md section of this version as the release notes,
+#   4. bumps main to the next development version (<version>.9000),
+#   5. re-runs the pkgdown workflow so the website shows the release.
+#
+# The tarball attached to the release is the one to submit to CRAN.
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Version to release, e.g. 0.1.0'
+        required: true
+        type: string
+
+name: release.yaml
+
+permissions: read-all
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Releases are only cut from main
+    if: github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/R-CMD-check.yaml
+
+  release:
+    needs: check
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # push commits and tags, create the release
+      actions: write  # trigger the pkgdown workflow
+    env:
+      GITHUB_PAT: ${{ secrets.GITHUB_TOKEN }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      VERSION: ${{ inputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - uses: r-lib/actions/setup-pandoc@v2
+
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: build
+
+      - name: Validate version
+        run: |
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::Version '$VERSION' must look like 1.2.3"
+            exit 1
+          fi
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+            echo "::error::Tag v$VERSION already exists"
+            exit 1
+          fi
+          current=$(sed -n 's/^Version: *//p' DESCRIPTION)
+          Rscript -e 'v <- Sys.getenv("VERSION"); cur <- "'"$current"'"; if (package_version(v) <= package_version(cur)) stop("Version ", v, " must be greater than the current version ", cur, call. = FALSE)'
+          if ! head -n 1 NEWS.md | grep -q '^# doMizu'; then
+            echo "::error::First line of NEWS.md must be a '# doMizu ...' heading"
+            exit 1
+          fi
+
+      - name: Set release version
+        run: |
+          sed -i "s/^Version: .*/Version: $VERSION/" DESCRIPTION
+          sed -i "1s/.*/# doMizu $VERSION/" NEWS.md
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Release doMizu $VERSION"
+          git tag -a "v$VERSION" -m "doMizu $VERSION"
+
+      - name: Build source tarball
+        run: |
+          R CMD build .
+          ls -l "doMizu_$VERSION.tar.gz"
+
+      - name: Extract release notes
+        run: |
+          # NEWS.md lines between the first heading and the next one
+          awk 'NR == 1 { next } /^# / { exit } { print }' NEWS.md > release-notes.md
+          cat release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::NEWS.md has no entries under the top heading; add release notes first"
+            exit 1
+          fi
+
+      - name: Bump to development version
+        run: |
+          sed -i "s/^Version: .*/Version: $VERSION.9000/" DESCRIPTION
+          { printf '# doMizu (development version)\n\n'; cat NEWS.md; } > NEWS.tmp
+          mv NEWS.tmp NEWS.md
+          git commit -am "Begin development of doMizu after $VERSION"
+
+      - name: Push commits and tag
+        run: git push --atomic origin HEAD:main "v$VERSION"
+
+      - name: Create GitHub release
+        run: |
+          gh release create "v$VERSION" "doMizu_$VERSION.tar.gz" \
+            --title "doMizu $VERSION" \
+            --notes-file release-notes.md \
+            --verify-tag
+
+      # Events created with GITHUB_TOKEN don't start other workflows, except
+      # workflow_dispatch, so the pkgdown release trigger has to be fired by hand.
+      # Building from the tag (not main) makes pkgdown publish the release site
+      # rather than the development version.
+      - name: Rebuild website
+        run: gh workflow run pkgdown.yaml --ref "v$VERSION"
