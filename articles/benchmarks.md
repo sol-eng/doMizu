@@ -18,19 +18,19 @@ The results are precomputed: the script that produces them is
 `bench/benchmarks.R` in the package sources (see [Running the
 benchmarks](#running-the-benchmarks)). They were measured on:
 
-|  | Apple M4 Pro | AWS c7a.8xlarge |
+|  | Apple M4 Pro | AWS c6i.32xlarge |
 |:---|:---|:---|
-| CPU | Apple M4 Pro | AMD EPYC 9R14 |
-| Cores (physical / logical) | 14 / 14 | 32 / 32 |
+| CPU | Apple M4 Pro | Intel(R) Xeon(R) Platinum 8375C CPU @ 2.90GHz |
+| Cores (physical / logical) | 14 / 14 | 64 / 64 |
 | OS | macOS 27.2.1 | Ubuntu 24.04.5 LTS |
-| R | 4.4.1 (aarch64-apple-darwin20) | 4.4.1 (x86_64-pc-linux-gnu) |
+| R | 4.4.1 (aarch64-apple-darwin20) | 4.6.0 (x86_64-pc-linux-gnu) |
 | mizu | 0.1.1 | 0.1.1 |
-| mori | 0.2.2 | 0.2.2 |
+| mori | 0.3.0 | 0.3.0 |
 | foreach | 1.5.2 | 1.5.2 |
 | doMC | 1.3.8 | 1.3.8 |
 | Workers compared | 8 | 8 |
-| Pool start-up | 0.28 s | 0.17 s |
-| Date | 2026-12-03 | 2026-12-03 |
+| Pool start-up | 0.28 s | 0.23 s |
+| Date | 2026-12-17 | 2026-12-17 |
 
 Pool start-up is the one-off time to start the mizu workers; it is not
 included in the timings below.
@@ -67,36 +67,36 @@ ms.](benchmarks_files/figure-html/loops-plot-1.png)
 
 | Platform | Loop | Backend | Workers | Median time | Cores busy |
 |:---|:---|:---|---:|---:|---:|
-| Apple M4 Pro | 10,000 tiny iterations | doMizu | 8 | 2.18 ms | 2.4 |
-| Apple M4 Pro | 10,000 tiny iterations | doMC | 8 | 410 ms | 1.3 |
-| Apple M4 Pro | 10,000 tiny iterations | mizu_map() directly | 8 | 0.23 ms | 4.5 |
-| Apple M4 Pro | 10,000 tiny iterations | doMizu (legacy engine) | 8 | 395 ms | 1.2 |
-| Apple M4 Pro | 10,000 tiny iterations | %do% (sequential) | 1 | 419 ms | 1.0 |
-| Apple M4 Pro | 2,000 iterations of ~1 ms | doMizu | 8 | 271 ms | 7.9 |
-| Apple M4 Pro | 2,000 iterations of ~1 ms | doMC | 8 | 431 ms | 5.9 |
-| Apple M4 Pro | 2,000 iterations of ~1 ms | mizu_map() directly | 8 | 277 ms | 8.0 |
-| Apple M4 Pro | 2,000 iterations of ~1 ms | doMizu (legacy engine) | 8 | 341 ms | 6.6 |
-| Apple M4 Pro | 2,000 iterations of ~1 ms | %do% (sequential) | 1 | 2,088 ms | 1.0 |
-| Apple M4 Pro | 64 iterations of ~50 ms | doMizu | 8 | 439 ms | 7.9 |
-| Apple M4 Pro | 64 iterations of ~50 ms | doMC | 8 | 546 ms | 7.2 |
-| Apple M4 Pro | 64 iterations of ~50 ms | mizu_map() directly | 8 | 444 ms | 8.0 |
-| Apple M4 Pro | 64 iterations of ~50 ms | doMizu (legacy engine) | 8 | 442 ms | 7.8 |
-| Apple M4 Pro | 64 iterations of ~50 ms | %do% (sequential) | 1 | 3,239 ms | 1.0 |
-| AWS c7a.8xlarge | 10,000 tiny iterations | doMizu | 8 | 3.19 ms | 2.3 |
-| AWS c7a.8xlarge | 10,000 tiny iterations | doMC | 8 | 806 ms | 1.3 |
-| AWS c7a.8xlarge | 10,000 tiny iterations | mizu_map() directly | 8 | 0.50 ms | 3.7 |
-| AWS c7a.8xlarge | 10,000 tiny iterations | doMizu (legacy engine) | 8 | 738 ms | 1.2 |
-| AWS c7a.8xlarge | 10,000 tiny iterations | %do% (sequential) | 1 | 828 ms | 1.0 |
-| AWS c7a.8xlarge | 2,000 iterations of ~1 ms | doMizu | 8 | 254 ms | 7.9 |
-| AWS c7a.8xlarge | 2,000 iterations of ~1 ms | doMC | 8 | 482 ms | 5.2 |
-| AWS c7a.8xlarge | 2,000 iterations of ~1 ms | mizu_map() directly | 8 | 259 ms | 8.0 |
-| AWS c7a.8xlarge | 2,000 iterations of ~1 ms | doMizu (legacy engine) | 8 | 384 ms | 5.6 |
-| AWS c7a.8xlarge | 2,000 iterations of ~1 ms | %do% (sequential) | 1 | 2,187 ms | 1.0 |
-| AWS c7a.8xlarge | 64 iterations of ~50 ms | doMizu | 8 | 397 ms | 7.9 |
-| AWS c7a.8xlarge | 64 iterations of ~50 ms | doMC | 8 | 445 ms | 7.5 |
-| AWS c7a.8xlarge | 64 iterations of ~50 ms | mizu_map() directly | 8 | 424 ms | 7.7 |
-| AWS c7a.8xlarge | 64 iterations of ~50 ms | doMizu (legacy engine) | 8 | 409 ms | 7.8 |
-| AWS c7a.8xlarge | 64 iterations of ~50 ms | %do% (sequential) | 1 | 3,213 ms | 1.0 |
+| Apple M4 Pro | 10,000 tiny iterations | doMizu | 8 | 1.79 ms | 2.0 |
+| Apple M4 Pro | 10,000 tiny iterations | doMC | 8 | 386 ms | 1.3 |
+| Apple M4 Pro | 10,000 tiny iterations | mizu_map() directly | 8 | 0.27 ms | 4.4 |
+| Apple M4 Pro | 10,000 tiny iterations | doMizu (legacy engine) | 8 | 351 ms | 1.2 |
+| Apple M4 Pro | 10,000 tiny iterations | %do% (sequential) | 1 | 418 ms | 1.0 |
+| Apple M4 Pro | 2,000 iterations of ~1 ms | doMizu | 8 | 268 ms | 7.8 |
+| Apple M4 Pro | 2,000 iterations of ~1 ms | doMC | 8 | 464 ms | 6.2 |
+| Apple M4 Pro | 2,000 iterations of ~1 ms | mizu_map() directly | 8 | 272 ms | 7.9 |
+| Apple M4 Pro | 2,000 iterations of ~1 ms | doMizu (legacy engine) | 8 | 339 ms | 6.4 |
+| Apple M4 Pro | 2,000 iterations of ~1 ms | %do% (sequential) | 1 | 2,104 ms | 1.0 |
+| Apple M4 Pro | 64 iterations of ~50 ms | doMizu | 8 | 451 ms | 7.9 |
+| Apple M4 Pro | 64 iterations of ~50 ms | doMC | 8 | 549 ms | 7.4 |
+| Apple M4 Pro | 64 iterations of ~50 ms | mizu_map() directly | 8 | 451 ms | 7.9 |
+| Apple M4 Pro | 64 iterations of ~50 ms | doMizu (legacy engine) | 8 | 433 ms | 7.8 |
+| Apple M4 Pro | 64 iterations of ~50 ms | %do% (sequential) | 1 | 3,220 ms | 1.0 |
+| AWS c6i.32xlarge | 10,000 tiny iterations | doMizu | 8 | 3.86 ms | 2.3 |
+| AWS c6i.32xlarge | 10,000 tiny iterations | doMC | 8 | 802 ms | 1.2 |
+| AWS c6i.32xlarge | 10,000 tiny iterations | mizu_map() directly | 8 | 0.58 ms | 4.0 |
+| AWS c6i.32xlarge | 10,000 tiny iterations | doMizu (legacy engine) | 8 | 754 ms | 1.2 |
+| AWS c6i.32xlarge | 10,000 tiny iterations | %do% (sequential) | 1 | 897 ms | 1.0 |
+| AWS c6i.32xlarge | 2,000 iterations of ~1 ms | doMizu | 8 | 263 ms | 7.9 |
+| AWS c6i.32xlarge | 2,000 iterations of ~1 ms | doMC | 8 | 433 ms | 5.1 |
+| AWS c6i.32xlarge | 2,000 iterations of ~1 ms | mizu_map() directly | 8 | 255 ms | 8.0 |
+| AWS c6i.32xlarge | 2,000 iterations of ~1 ms | doMizu (legacy engine) | 8 | 406 ms | 5.5 |
+| AWS c6i.32xlarge | 2,000 iterations of ~1 ms | %do% (sequential) | 1 | 2,171 ms | 1.0 |
+| AWS c6i.32xlarge | 64 iterations of ~50 ms | doMizu | 8 | 425 ms | 7.7 |
+| AWS c6i.32xlarge | 64 iterations of ~50 ms | doMC | 8 | 417 ms | 7.5 |
+| AWS c6i.32xlarge | 64 iterations of ~50 ms | mizu_map() directly | 8 | 422 ms | 7.7 |
+| AWS c6i.32xlarge | 64 iterations of ~50 ms | doMizu (legacy engine) | 8 | 418 ms | 7.6 |
+| AWS c6i.32xlarge | 64 iterations of ~50 ms | %do% (sequential) | 1 | 3,132 ms | 1.0 |
 
 Median time per loop, and the average number of CPU cores busy while it
 runs (CPU time of the main process and all workers, divided by wall
@@ -141,39 +141,40 @@ workers, for the two compute loops. doMizu and mizu_map scale nearly
 linearly; doMC scales less
 well.](benchmarks_files/figure-html/scaling-plot-1.png)
 
-The more cores, the bigger the difference. On AWS c7a.8xlarge with 32
-workers, the loop of 1 ms iterations runs 30x faster than sequential
-with doMizu, but only 6x faster with doMC: forking 32 processes and
+The more cores, the bigger the difference. On AWS c6i.32xlarge with 64
+workers, the loop of 1 ms iterations runs 54x faster than sequential
+with doMizu, but only 6x faster with doMC: forking 64 processes and
 splitting the iterations into fixed blocks cost doMC more than the extra
-workers gain. The 50 ms loop reaches 27x with doMizu and 14x with doMC;
-with only 64 iterations for 32 workers, how evenly the iterations are
+workers gain. The 50 ms loop reaches 36x with doMizu and 17x with doMC;
+with only 64 iterations for 64 workers, how evenly the iterations are
 spread starts to matter for both.
 
-![Line charts of speedup over sequential execution against 1 to 32
+![Line charts of speedup over sequential execution against the number of
 workers on the largest machine, for the 1 ms and 50 ms loops. doMizu and
-mizu_map stay close to perfect scaling up to 32 workers; doMC levels off
-from 16 workers on.](benchmarks_files/figure-html/scaling-big-1.png)
+mizu_map keep gaining up to the highest worker count; doMC gains much
+less and levels off at the higher worker
+counts.](benchmarks_files/figure-html/scaling-big-1.png)
 
-| Platform | Loop | Backend | 1 | 2 | 4 | 8 | 16 | 24 | 32 |
+| Platform | Loop | Backend | 1 | 2 | 4 | 8 | 16 | 32 | 64 |
 |:---|:---|:---|---:|---:|---:|---:|---:|---:|---:|
-| Apple M4 Pro | 10,000 tiny iterations | doMizu | 97.4x | 119.9x | 203.8x | 191.9x |  |  |  |
-| Apple M4 Pro | 10,000 tiny iterations | doMC | 1.1x | 1.1x | 1.1x | 1.0x |  |  |  |
-| Apple M4 Pro | 10,000 tiny iterations | mizu_map() directly | 641.0x | 898.3x | 1337.4x | 1836.0x |  |  |  |
-| Apple M4 Pro | 2,000 iterations of ~1 ms | doMizu | 1.0x | 2.0x | 3.9x | 7.7x |  |  |  |
-| Apple M4 Pro | 2,000 iterations of ~1 ms | doMC | 1.0x | 1.7x | 2.9x | 4.8x |  |  |  |
-| Apple M4 Pro | 2,000 iterations of ~1 ms | mizu_map() directly | 1.0x | 2.0x | 3.8x | 7.5x |  |  |  |
-| Apple M4 Pro | 64 iterations of ~50 ms | doMizu | 1.0x | 1.9x | 3.8x | 7.4x |  |  |  |
-| Apple M4 Pro | 64 iterations of ~50 ms | doMC | 1.0x | 1.8x | 3.0x | 5.9x |  |  |  |
-| Apple M4 Pro | 64 iterations of ~50 ms | mizu_map() directly | 1.0x | 1.9x | 3.6x | 7.3x |  |  |  |
-| AWS c7a.8xlarge | 10,000 tiny iterations | doMizu | 92.4x | 111.8x | 200.3x | 259.4x | 245.1x | 233.6x | 218.4x |
-| AWS c7a.8xlarge | 10,000 tiny iterations | doMC | 1.2x | 1.0x | 1.0x | 1.0x | 1.1x | 1.0x | 1.0x |
-| AWS c7a.8xlarge | 10,000 tiny iterations | mizu_map() directly | 679.6x | 936.3x | 1442.0x | 1665.4x | 1742.6x | 1521.6x | 1241.0x |
-| AWS c7a.8xlarge | 2,000 iterations of ~1 ms | doMizu | 1.1x | 2.2x | 4.4x | 8.6x | 16.9x | 21.9x | 30.2x |
-| AWS c7a.8xlarge | 2,000 iterations of ~1 ms | doMC | 1.0x | 1.8x | 3.1x | 4.5x | 6.2x | 5.7x | 6.0x |
-| AWS c7a.8xlarge | 2,000 iterations of ~1 ms | mizu_map() directly | 1.1x | 2.2x | 4.3x | 8.4x | 17.2x | 22.6x | 31.6x |
-| AWS c7a.8xlarge | 64 iterations of ~50 ms | doMizu | 1.0x | 2.0x | 4.1x | 8.1x | 15.6x | 20.7x | 27.5x |
-| AWS c7a.8xlarge | 64 iterations of ~50 ms | doMC | 1.0x | 2.0x | 3.9x | 7.2x | 12.2x | 15.0x | 14.2x |
-| AWS c7a.8xlarge | 64 iterations of ~50 ms | mizu_map() directly | 1.0x | 2.0x | 4.0x | 7.6x | 14.9x | 20.7x | 29.0x |
+| Apple M4 Pro | 10,000 tiny iterations | doMizu | 100.5x | 108.3x | 207.5x | 233.4x |  |  |  |
+| Apple M4 Pro | 10,000 tiny iterations | doMC | 1.2x | 1.0x | 1.1x | 1.1x |  |  |  |
+| Apple M4 Pro | 10,000 tiny iterations | mizu_map() directly | 695.6x | 914.8x | 1446.6x | 1542.6x |  |  |  |
+| Apple M4 Pro | 2,000 iterations of ~1 ms | doMizu | 1.0x | 2.0x | 4.0x | 7.8x |  |  |  |
+| Apple M4 Pro | 2,000 iterations of ~1 ms | doMC | 1.0x | 1.8x | 2.9x | 4.5x |  |  |  |
+| Apple M4 Pro | 2,000 iterations of ~1 ms | mizu_map() directly | 1.0x | 2.0x | 3.9x | 7.7x |  |  |  |
+| Apple M4 Pro | 64 iterations of ~50 ms | doMizu | 1.0x | 1.9x | 3.8x | 7.1x |  |  |  |
+| Apple M4 Pro | 64 iterations of ~50 ms | doMC | 1.0x | 1.8x | 3.2x | 5.9x |  |  |  |
+| Apple M4 Pro | 64 iterations of ~50 ms | mizu_map() directly | 1.0x | 1.9x | 3.8x | 7.1x |  |  |  |
+| AWS c6i.32xlarge | 10,000 tiny iterations | doMizu | 90.1x | 112.0x | 208.6x | 232.6x | 220.2x | 210.4x | 208.3x |
+| AWS c6i.32xlarge | 10,000 tiny iterations | doMC | 1.2x | 1.1x | 1.1x | 1.1x | 1.1x | 1.1x | 1.0x |
+| AWS c6i.32xlarge | 10,000 tiny iterations | mizu_map() directly | 608.2x | 896.1x | 1369.5x | 1546.6x | 1676.7x | 1419.4x | 795.9x |
+| AWS c6i.32xlarge | 2,000 iterations of ~1 ms | doMizu | 1.1x | 2.1x | 4.2x | 8.2x | 16.0x | 31.0x | 53.9x |
+| AWS c6i.32xlarge | 2,000 iterations of ~1 ms | doMC | 1.0x | 1.9x | 3.1x | 5.0x | 6.3x | 7.3x | 6.3x |
+| AWS c6i.32xlarge | 2,000 iterations of ~1 ms | mizu_map() directly | 1.1x | 2.2x | 4.3x | 8.5x | 16.8x | 33.5x | 61.4x |
+| AWS c6i.32xlarge | 64 iterations of ~50 ms | doMizu | 1.0x | 1.9x | 3.8x | 7.4x | 13.7x | 27.9x | 36.0x |
+| AWS c6i.32xlarge | 64 iterations of ~50 ms | doMC | 1.0x | 2.0x | 3.9x | 7.5x | 13.2x | 18.6x | 17.4x |
+| AWS c6i.32xlarge | 64 iterations of ~50 ms | mizu_map() directly | 1.0x | 2.0x | 3.9x | 7.4x | 12.8x | 29.9x | 40.6x |
 
 Speedup over sequential %do%, by number of workers. {.table}
 
@@ -201,16 +202,11 @@ The backends get `bigmat` to the workers in different ways:
 - **doMizu, `share = TRUE`:** the export is shared once with
   [`mori::share()`](https://mori.r-lib.org/reference/share.html) and
   reused while it is unchanged, so a loop sends only a small reference.
-  But with mori 0.2.2, the first `[` on a shared vector makes each
-  worker a private copy of the whole vector
-  ([r-lib/mori#59](https://github.com/r-lib/mori/issues/59), fixed in
-  mori’s development version, see
-  [below](#with-moris-development-version)), and `[` on it stays slower
-  than on a plain vector
-  ([r-lib/mori#60](https://github.com/r-lib/mori/issues/60)).
+  The workers map the shared memory and read it in place, without
+  copying it, but `[` on shared data is slower than on a plain vector.
 - **doMizu, `share = TRUE, worker_copy = TRUE`:** each worker makes one
   plain copy of the shared data the first time it sees it, and keeps it
-  across loops.
+  across loops, to get the speed of `[` on a plain vector.
 
 ![Bar charts of median time per loop for four ways of getting a 50 MB
 and a 400 MB matrix to the workers. With share and worker_copy doMizu is
@@ -219,22 +215,22 @@ MB.](benchmarks_files/figure-html/data-plot-1.png)
 
 | Platform | Data | Variant | Per loop | First loop | Sent per loop | Private memory per worker |
 |:---|:---|:---|---:|---:|---:|---:|
-| Apple M4 Pro | 50 MB | doMC (fork) | 24 ms | 27 ms | nothing | 3 MB |
-| Apple M4 Pro | 50 MB | doMizu, default | 31 ms | 32 ms | 50 MB | 52 MB |
-| Apple M4 Pro | 50 MB | doMizu, share = TRUE | 8.00 ms | 29 ms | 14 KB | 52 MB |
-| Apple M4 Pro | 50 MB | doMizu, share + worker_copy | 5.14 ms | 59 ms | 14 KB | 51 MB |
-| Apple M4 Pro | 400 MB | doMC (fork) | 45 ms | 50 ms | nothing | 19 MB |
-| Apple M4 Pro | 400 MB | doMizu, default | 179 ms | 172 ms | 400 MB | 400 MB |
-| Apple M4 Pro | 400 MB | doMizu, share = TRUE | 51 ms | 167 ms | 14 KB | 398 MB |
-| Apple M4 Pro | 400 MB | doMizu, share + worker_copy | 29 ms | 204 ms | 14 KB | 399 MB |
-| AWS c7a.8xlarge | 50 MB | doMC (fork) | 59 ms | 62 ms | nothing | 1 MB |
-| AWS c7a.8xlarge | 50 MB | doMizu, default | 73 ms | 66 ms | 50 MB | 50 MB |
-| AWS c7a.8xlarge | 50 MB | doMizu, share = TRUE | 14 ms | 90 ms | 14 KB | 50 MB |
-| AWS c7a.8xlarge | 50 MB | doMizu, share + worker_copy | 11 ms | 184 ms | 14 KB | 50 MB |
-| AWS c7a.8xlarge | 400 MB | doMC (fork) | 162 ms | 167 ms | nothing | 9 MB |
-| AWS c7a.8xlarge | 400 MB | doMizu, default | 387 ms | 357 ms | 400 MB | 409 MB |
-| AWS c7a.8xlarge | 400 MB | doMizu, share = TRUE | 83 ms | 680 ms | 14 KB | 409 MB |
-| AWS c7a.8xlarge | 400 MB | doMizu, share + worker_copy | 52 ms | 888 ms | 14 KB | 409 MB |
+| Apple M4 Pro | 50 MB | doMC (fork) | 25 ms | 30 ms | nothing | 3 MB |
+| Apple M4 Pro | 50 MB | doMizu, default | 32 ms | 37 ms | 50 MB | 52 MB |
+| Apple M4 Pro | 50 MB | doMizu, share = TRUE | 7.44 ms | 20 ms | 14 KB | 2 MB |
+| Apple M4 Pro | 50 MB | doMizu, share + worker_copy | 5.09 ms | 63 ms | 14 KB | 52 MB |
+| Apple M4 Pro | 400 MB | doMC (fork) | 44 ms | 47 ms | nothing | 19 MB |
+| Apple M4 Pro | 400 MB | doMizu, default | 189 ms | 186 ms | 400 MB | 400 MB |
+| Apple M4 Pro | 400 MB | doMizu, share = TRUE | 48 ms | 79 ms | 14 KB | 0 MB |
+| Apple M4 Pro | 400 MB | doMizu, share + worker_copy | 30 ms | 216 ms | 14 KB | 400 MB |
+| AWS c6i.32xlarge | 50 MB | doMC (fork) | 39 ms | 46 ms | nothing | 1 MB |
+| AWS c6i.32xlarge | 50 MB | doMizu, default | 75 ms | 74 ms | 50 MB | 51 MB |
+| AWS c6i.32xlarge | 50 MB | doMizu, share = TRUE | 14 ms | 63 ms | 14 KB | 1 MB |
+| AWS c6i.32xlarge | 50 MB | doMizu, share + worker_copy | 10 ms | 116 ms | 14 KB | 51 MB |
+| AWS c6i.32xlarge | 400 MB | doMC (fork) | 104 ms | 107 ms | nothing | 9 MB |
+| AWS c6i.32xlarge | 400 MB | doMizu, default | 407 ms | 444 ms | 400 MB | 409 MB |
+| AWS c6i.32xlarge | 400 MB | doMizu, share = TRUE | 65 ms | 237 ms | 14 KB | 9 MB |
+| AWS c6i.32xlarge | 400 MB | doMizu, share + worker_copy | 37 ms | 467 ms | 14 KB | 409 MB |
 
 Per loop: median of 10 loops after a warm-up. First loop: includes
 sharing the data and, with worker_copy, making the copies. Sent per
@@ -244,56 +240,28 @@ above an idle worker. {.table}
 
 How to read this:
 
-- **Memory.** With a loop body that subsets the data and mori 0.2.2,
-  every doMizu variant ends up with one private copy of it per worker:
-  the default export copies it in every loop, `share = TRUE` copies it
-  at the first `[`, and `worker_copy = TRUE` copies it once,
-  deliberately, as a plain vector, which makes `[` 2–3 times faster.
-  doMC never copies the data, since the forked workers only read it:
-  when memory is tight, doMC is the frugal choice.
+- **Memory.** The default export gives every worker a private copy of
+  the data, in every loop. With `share = TRUE`, the workers read the
+  same shared memory and need next to no private memory of their own,
+  like doMC’s forked workers, even when the loop body subsets the data
+  with `[`. `worker_copy = TRUE` copies it once per worker,
+  deliberately, as a plain vector: that is the price of the faster `[`.
 - **Speed.** With `share = TRUE, worker_copy = TRUE`, doMizu is the
   fastest of the four, ahead of doMC, because a loop then only sends a
-  small reference to workers that are already running.
+  small reference to workers that are already running. `share = TRUE`
+  alone is slower per loop, because `[` on shared data is slower, but it
+  is usually still faster than doMC and needs no extra memory.
 - **Loop bodies that don’t subset.** If the loop body only uses
   functions that read the data without copying it, such as
-  [`sum()`](https://rdrr.io/r/base/sum.html), `share = TRUE` stays
-  zero-copy in the workers: leave `worker_copy` off. Not every
-  whole-vector function qualifies:
-  [`colSums()`](https://rdrr.io/r/base/colSums.html), for one, also
-  makes each worker a private copy of a shared matrix. That is a base R
-  issue, not a mori one: R’s
+  [`sum()`](https://rdrr.io/r/base/sum.html), there is nothing to gain
+  from `worker_copy`: leave it off. Not every whole-vector function
+  qualifies: [`colSums()`](https://rdrr.io/r/base/colSums.html), for
+  one, also makes each worker a private copy of a shared matrix. That is
+  a base R issue, not a mori one: R’s
   [`colSums()`](https://rdrr.io/r/base/colSums.html) asks for write
   access to the data, although it only reads it, and write access to
   shared data forces a copy. [`sum()`](https://rdrr.io/r/base/sum.html)
   asks for read access only.
-
-### With mori’s development version
-
-mori’s development version (0.2.2.9000) fixes the copy at the first `[`.
-The same benchmark on the Apple M4 Pro, with mori 0.2.2 from CRAN and
-with mori 0.2.2.9000, 8 workers:
-
-| Data | Variant | mori | Per loop | First loop | Private memory per worker |
-|:---|:---|:---|---:|---:|---:|
-| 50 MB | share = TRUE | 0.2.2 | 8.00 ms | 29 ms | 52 MB |
-| 50 MB | share = TRUE | 0.2.2.9000 | 7.65 ms | 18 ms | 2 MB |
-| 50 MB | share + worker_copy | 0.2.2 | 5.14 ms | 59 ms | 51 MB |
-| 50 MB | share + worker_copy | 0.2.2.9000 | 5.18 ms | 57 ms | 51 MB |
-| 400 MB | share = TRUE | 0.2.2 | 51 ms | 167 ms | 398 MB |
-| 400 MB | share = TRUE | 0.2.2.9000 | 46 ms | 77 ms | 0 MB |
-| 400 MB | share + worker_copy | 0.2.2 | 29 ms | 204 ms | 399 MB |
-| 400 MB | share + worker_copy | 0.2.2.9000 | 31 ms | 204 ms | 400 MB |
-
-share = TRUE with mori from CRAN and mori’s development version, on the
-same machine. Measured as above. {.table style="width:100%;"}
-
-With the development version, `share = TRUE` keeps the data zero-copy in
-the workers even when the loop body subsets it: no private copy, and a
-faster first loop. Each `[` is still slower on shared data than on a
-plain vector ([r-lib/mori#60](https://github.com/r-lib/mori/issues/60)
-is open), so `worker_copy = TRUE` stays the fastest per loop. From the
-next mori release on, it trades one copy of the data per worker for that
-speed.
 
 ## Measuring
 
@@ -327,7 +295,7 @@ It writes `loops.csv`, `data.csv` and `session.csv` to a new folder
 finds there. Environment variables adjust a run:
 
 - `DOMIZU_BENCH_MACHINE`: a name for the machine, used as the platform
-  label here (for example `"AWS c7a.8xlarge"`). Default: the CPU model.
+  label here (for example `"AWS c6i.32xlarge"`). Default: the CPU model.
 - `DOMIZU_BENCH_LABEL`: the folder name. Default: the OS and CPU model,
   such as `macos-apple-m4-pro`.
 - `DOMIZU_BENCH_SWEEP`: worker counts for the scaling sweep, such as

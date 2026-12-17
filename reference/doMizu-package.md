@@ -52,11 +52,10 @@ Pass backend options as `foreach(..., .options.mizu = list(...))`:
 
 - `worker_copy`: `TRUE` makes each worker turn shared data into one
   plain, private copy, cached across loops. Subsetting a plain vector
-  with `[` is 2–3 times faster than subsetting a shared one, and with
-  mori 0.2.2 the first `[` on a shared vector copies it in full anyway
-  (fixed in mori's development version). Loops that only use
-  whole-vector functions such as
-  [`sum()`](https://rdrr.io/r/base/sum.html) are better off without it.
+  with `[` is faster than subsetting a shared one, at the price of one
+  copy of the data per worker. Loops that only use whole-vector
+  functions such as [`sum()`](https://rdrr.io/r/base/sum.html) are
+  better off without it: the data then stays zero-copy.
 
 ## See also
 

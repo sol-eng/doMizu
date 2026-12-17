@@ -11,7 +11,7 @@ one-off operator %domizu% without changing the registered backend."></head><body
 
     <a class="navbar-brand me-2" href="../index.html">doMizu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -34,7 +34,7 @@ one-off operator %domizu% without changing the registered backend."></head><body
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>doMizu: a foreach parallel backend for mizu</h1>
-      <small class="dont-index">Source: <a href="https://github.com/sol-eng/doMizu/blob/v0.1.0/R/doMizu-package.R" class="external-link"><code>R/doMizu-package.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/sol-eng/doMizu/blob/main/R/doMizu-package.R" class="external-link"><code>R/doMizu-package.R</code></a></small>
       <div class="d-none name"><code>doMizu-package.Rd</code></div>
     </div>
 
@@ -80,10 +80,9 @@ vectors, matrices and data frames at least this large are shared with
 Objects you <code>share()</code> yourself are always sent zero-copy.</p></li>
 <li><p><code>worker_copy</code>: <code>TRUE</code> makes each worker turn shared data into one plain,
 private copy, cached across loops. Subsetting a plain vector with <code>[</code> is
-2–3 times faster than subsetting a shared one, and with mori 0.2.2 the
-first <code>[</code> on a shared vector copies it in full anyway (fixed in mori's
-development version). Loops that only use whole-vector functions such as
-<code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> are better off without it.</p></li>
+faster than subsetting a shared one, at the price of one copy of the data
+per worker. Loops that only use whole-vector functions such as <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code>
+are better off without it: the data then stays zero-copy.</p></li>
 </ul></div>
     <div class="section level2">
     <h2 id="see-also">See also<a class="anchor" aria-label="anchor" href="#see-also"></a></h2>

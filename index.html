@@ -21,7 +21,7 @@
 
     <a class="navbar-brand me-2" href="index.html">doMizu</a>
 
-    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0</small>
+    <small class="nav-text text-muted me-auto" data-bs-toggle="tooltip" data-bs-placement="bottom" title="">0.1.0.9000</small>
 
 
     <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbar" aria-controls="navbar" aria-expanded="false" aria-label="Toggle navigation">
@@ -124,7 +124,7 @@
 <tr>
 <td><code>worker_copy</code></td>
 <td>
-<code>TRUE</code> makes each worker keep one plain copy of shared data across loops, which makes <code>[</code> 2–3 times faster.</td>
+<code>TRUE</code> makes each worker keep one plain copy of shared data across loops, which makes <code>[</code> faster at the cost of one copy per worker.</td>
 </tr>
 <tr>
 <td><code>fast</code></td>
@@ -141,18 +141,12 @@
 <div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/foreach/man/foreach.html" class="external-link">foreach</a></span><span class="op">(</span>j <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">64</span>, .combine <span class="op">=</span> <span class="va">c</span>, .options.mizu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>share <span class="op">=</span> <span class="cn">TRUE</span>, worker_copy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/pkg/foreach/man/foreach.html" class="external-link">%dopar%</a></span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">bigmat</span><span class="op">[</span>, <span class="va">j</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
-<p>Two mori behaviours are worth knowing about:</p>
-<ul>
-<li>With mori 0.2.2 (CRAN), the first <code>[</code> on a shared vector in a worker copies the whole vector. mori’s development version fixes this (<a href="https://github.com/r-lib/mori/issues/59" class="external-link">r-lib/mori#59</a>).</li>
-<li>
-<code>[</code> on a shared vector is 2–3 times slower than on a plain vector (<a href="https://github.com/r-lib/mori/issues/60" class="external-link">r-lib/mori#60</a>).</li>
-</ul>
-<p><code>worker_copy = TRUE</code> makes one plain copy per worker, which avoids both. If your loop body only uses functions such as <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> that read the data without copying it, or you use mori’s development version and memory matters more than speed, leave it off: the data then stays zero-copy. (Base R’s <code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums()</a></code> copies shared data whatever the mori version.)</p>
+<p>With <code>share = TRUE</code> the data stays zero-copy in the workers, even when the loop body subsets it with <code>[</code>. Subsetting shared data is slower than subsetting a plain vector, though: <code>worker_copy = TRUE</code> makes one plain copy per worker, which made the loop above 1.3 to 1.7 times faster in the <a href="https://sol-eng.github.io/doMizu/articles/benchmarks.html">benchmarks</a>, for the price of that copy. If memory matters more than speed, or your loop body only uses functions such as <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> that read the data without copying it, leave <code>worker_copy</code> off. (Base R’s <code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums()</a></code> copies shared data either way.)</p>
 </div>
 <div class="section level2">
 <h2 id="performance">Performance<a class="anchor" aria-label="anchor" href="#performance"></a>
 </h2>
-<p>Median times on an Apple M4 Pro (14 cores) with 8 workers, R 4.4.1, mizu 0.1.1:</p>
+<p>Median times on an Apple M4 Pro (14 cores) with 8 workers, R 4.4.1, mizu 0.1.1, mori 0.3.0:</p>
 <table class="table">
 <colgroup>
 <col width="25%">
@@ -170,37 +164,37 @@
 <tr>
 <td>10,000 × <code>sqrt(i)</code>
 </td>
-<td>419 ms</td>
-<td>410 ms</td>
-<td>2.2 ms</td>
+<td>418 ms</td>
+<td>386 ms</td>
+<td>1.8 ms</td>
 </tr>
 <tr>
 <td>2,000 × ~1 ms of work</td>
-<td>2,088 ms</td>
-<td>431 ms</td>
-<td>271 ms</td>
+<td>2,104 ms</td>
+<td>464 ms</td>
+<td>268 ms</td>
 </tr>
 <tr>
 <td>64 × ~50 ms of work</td>
-<td>3,239 ms</td>
-<td>546 ms</td>
-<td>439 ms</td>
+<td>3,220 ms</td>
+<td>549 ms</td>
+<td>451 ms</td>
 </tr>
 <tr>
 <td>64 × column sum of a 50 MB global matrix</td>
 <td></td>
-<td>24 ms</td>
+<td>25 ms</td>
 <td>5.1 ms (<code>share</code>, <code>worker_copy</code>)</td>
 </tr>
 <tr>
 <td>64 × column sum of a 400 MB global matrix</td>
 <td></td>
-<td>45 ms</td>
-<td>29 ms (<code>share</code>, <code>worker_copy</code>)</td>
+<td>44 ms</td>
+<td>30 ms (<code>share</code>, <code>worker_copy</code>)</td>
 </tr>
 </tbody>
 </table>
-<p>The gap grows with the number of cores. On a 32-core AWS c7a.8xlarge, the 2,000 × ~1 ms loop runs 30 times faster than <code>%do%</code> with 32 doMizu workers, and 6 times faster with doMC, which stops gaining beyond 16 workers.</p>
+<p>The gap grows with the number of cores. On a 64-core AWS c6i.32xlarge, the 2,000 × ~1 ms loop runs 54 times faster than <code>%do%</code> with 64 doMizu workers, and 6 times faster with doMC, which stops gaining beyond 16 workers.</p>
 <p>Starting a mizu pool is a one-off cost, not included above. See the <a href="https://sol-eng.github.io/doMizu/articles/benchmarks.html">benchmarks article</a> for the full results, including scaling with the number of workers and the memory each way of sending data costs.</p>
 </div>
 </div>
