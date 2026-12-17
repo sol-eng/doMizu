@@ -1,5 +1,7 @@
 # Changelog
 
+## doMizu (development version)
+
 ## doMizu 0.1.1
 
 - doMizu now requires mori 0.3.0 or later for `share = TRUE`. With it,
