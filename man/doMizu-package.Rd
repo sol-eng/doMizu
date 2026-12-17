@@ -68,5 +68,10 @@ Authors:
   \item Michael Mayer \email{michael.mayer@posit.co}
 }
 
+Other contributors:
+\itemize{
+  \item Posit Software, PBC (ROR: 03wc8by49, \verb{https://ror.org/03wc8by49}) [copyright holder, funder]
+}
+
 }
 \keyword{internal}

@@ -22,7 +22,13 @@ communicate through shared memory.
 
 ## Installation
 
-doMizu is not on CRAN. Install it from GitHub:
+Install doMizu from CRAN:
+
+``` r
+install.packages("doMizu")
+```
+
+Or install the development version from GitHub:
 
 ``` r
 # install.packages("pak")
