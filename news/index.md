@@ -1,6 +1,6 @@
 # Changelog
 
-## doMizu (development version)
+## doMizu 0.1.2
 
 - Preparation for the first CRAN release: Posit Software, PBC is now
   listed as copyright holder and funder, and the README shows how to
