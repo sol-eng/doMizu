@@ -199,10 +199,10 @@ The backends get `bigmat` to the workers in different ways:
   deserializes its own copy from there. Each loop pays for writing the
   data again, and for every worker’s copy.
 - **doMizu, `share = TRUE`:** the export is shared once with
-  [`mori::share()`](https://rdrr.io/pkg/mori/man/share.html) and reused
-  while it is unchanged, so a loop sends only a small reference. But
-  with mori 0.2.2, the first `[` on a shared vector makes each worker a
-  private copy of the whole vector
+  [`mori::share()`](https://mori.r-lib.org/reference/share.html) and
+  reused while it is unchanged, so a loop sends only a small reference.
+  But with mori 0.2.2, the first `[` on a shared vector makes each
+  worker a private copy of the whole vector
   ([r-lib/mori#59](https://github.com/r-lib/mori/issues/59), fixed in
   mori’s development version, see
   [below](#with-moris-development-version)), and `[` on it stays slower

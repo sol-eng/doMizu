@@ -67,16 +67,16 @@ Pass options as `foreach(..., .options.mizu = list(...))`:
 | `seed` | Integer seed for per-iteration random number streams. |
 | `n_chunks` | Scheduling granularity, passed to `mizu_map(.n_chunks = )`. |
 | `template` | A prototype result, e.g. `numeric(1)`. Results are written straight into shared memory. Needs `.errorhandling = "stop"`. |
-| `share` | `TRUE` (or a size in bytes; `TRUE` means 1 MB) shares large exported vectors, matrices and data frames with [`mori::share()`](https://rdrr.io/pkg/mori/man/share.html). |
+| `share` | `TRUE` (or a size in bytes; `TRUE` means 1 MB) shares large exported vectors, matrices and data frames with [`mori::share()`](https://mori.r-lib.org/reference/share.html). |
 | `worker_copy` | `TRUE` makes each worker keep one plain copy of shared data across loops, which makes `[` 2–3 times faster. |
 | `fast` | `FALSE` uses foreach’s own iterator and accumulator (for comparison). |
 
 ## Big data with mori
 
 An object you pass through
-[`mori::share()`](https://rdrr.io/pkg/mori/man/share.html), or any large
-object when `share = TRUE`, reaches the workers as a reference of about
-170 bytes instead of a full copy. Workers keep the mapping between
+[`mori::share()`](https://mori.r-lib.org/reference/share.html), or any
+large object when `share = TRUE`, reaches the workers as a reference of
+about 170 bytes instead of a full copy. Workers keep the mapping between
 loops, so later loops over the same data don’t read it in again.
 
 ``` r

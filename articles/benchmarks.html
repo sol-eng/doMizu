@@ -743,7 +743,7 @@ and each worker deserializes its own copy from there. Each loop pays for
 writing the data again, and for every worker’s copy.</li>
 <li>
 <strong>doMizu, <code>share = TRUE</code>:</strong> the export is
-shared once with <code><a href="https://rdrr.io/pkg/mori/man/share.html" class="external-link">mori::share()</a></code> and reused while it is
+shared once with <code><a href="https://mori.r-lib.org/reference/share.html" class="external-link">mori::share()</a></code> and reused while it is
 unchanged, so a loop sends only a small reference. But with mori 0.2.2,
 the first <code>[</code> on a shared vector makes each worker a private
 copy of the whole vector (<a href="https://github.com/r-lib/mori/issues/59" class="external-link">r-lib/mori#59</a>, fixed

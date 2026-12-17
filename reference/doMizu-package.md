@@ -46,9 +46,9 @@ Pass backend options as `foreach(..., .options.mizu = list(...))`:
 
 - `share`: `TRUE`, or a size in bytes (`TRUE` means 1 MB). Exported
   vectors, matrices and data frames at least this large are shared with
-  [`mori::share()`](https://rdrr.io/pkg/mori/man/share.html) and reach
-  the workers zero-copy. Needs the mori package. Objects you `share()`
-  yourself are always sent zero-copy.
+  [`mori::share()`](https://mori.r-lib.org/reference/share.html) and
+  reach the workers zero-copy. Needs the mori package. Objects you
+  `share()` yourself are always sent zero-copy.
 
 - `worker_copy`: `TRUE` makes each worker turn shared data into one
   plain, private copy, cached across loops. Subsetting a plain vector

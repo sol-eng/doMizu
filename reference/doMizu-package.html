@@ -76,7 +76,7 @@ memory without per-result serialization. Needs
 accumulator).</p></li>
 <li><p><code>share</code>: <code>TRUE</code>, or a size in bytes (<code>TRUE</code> means 1 MB). Exported
 vectors, matrices and data frames at least this large are shared with
-<code><a href="https://rdrr.io/pkg/mori/man/share.html" class="external-link">mori::share()</a></code> and reach the workers zero-copy. Needs the mori package.
+<code><a href="https://mori.r-lib.org/reference/share.html" class="external-link">mori::share()</a></code> and reach the workers zero-copy. Needs the mori package.
 Objects you <code>share()</code> yourself are always sent zero-copy.</p></li>
 <li><p><code>worker_copy</code>: <code>TRUE</code> makes each worker turn shared data into one plain,
 private copy, cached across loops. Subsetting a plain vector with <code>[</code> is
