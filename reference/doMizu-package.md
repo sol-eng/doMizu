@@ -74,3 +74,8 @@ Useful links:
 Authors:
 
 - Michael Mayer <michael.mayer@posit.co>
+
+Other contributors:
+
+- Posit Software, PBC (ROR: 03wc8by49, `https://ror.org/03wc8by49`)
+  \[copyright holder, funder\]

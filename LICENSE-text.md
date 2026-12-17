@@ -1,4 +1,4 @@
 # License
 
     YEAR: 2026
-    COPYRIGHT HOLDER: doMizu authors
+    COPYRIGHT HOLDER: Posit Software, PBC

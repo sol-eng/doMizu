@@ -73,15 +73,18 @@
 <div class="section level2">
 <h2 id="installation">Installation<a class="anchor" aria-label="anchor" href="#installation"></a>
 </h2>
-<p>doMizu is not on CRAN. Install it from GitHub:</p>
+<p>Install doMizu from CRAN:</p>
 <div class="sourceCode" id="cb1"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/install.packages.html" class="external-link">install.packages</a></span><span class="op">(</span><span class="st">"doMizu"</span><span class="op">)</span></span></code></pre></div>
+<p>Or install the development version from GitHub:</p>
+<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># install.packages("pak")</span></span>
 <span><span class="fu">pak</span><span class="fu">::</span><span class="fu"><a href="https://pak.r-lib.org/reference/pak.html" class="external-link">pak</a></span><span class="op">(</span><span class="st">"sol-eng/doMizu"</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="usage">Usage<a class="anchor" aria-label="anchor" href="#usage"></a>
 </h2>
-<div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://github.com/RevolutionAnalytics/foreach" class="external-link">foreach</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="va"><a href="https://sol-eng.github.io/doMizu/">doMizu</a></span><span class="op">)</span></span>
 <span></span>
@@ -95,7 +98,7 @@
 <span></span>
 <span><span class="fu">mizu</span><span class="fu">::</span><span class="fu"><a href="https://shikokuchuo.net/mizu/reference/mizu_pool_stop.html" class="external-link">mizu_pool_stop</a></span><span class="op">(</span><span class="va">p</span><span class="op">)</span></span></code></pre></div>
 <p>To run a single loop on mizu without changing the registered backend, use <code>%domizu%</code> with <code>options(doMizu.pool = p)</code> or <code>mizu::mizu_set_default_pool(p)</code>:</p>
-<div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/foreach/man/foreach.html" class="external-link">foreach</a></span><span class="op">(</span>i <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">10</span>, .combine <span class="op">=</span> <span class="va">c</span><span class="op">)</span> <span class="op"><a href="reference/grapes-domizu-grapes.html">%domizu%</a></span> <span class="op">(</span><span class="va">i</span> <span class="op">*</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
 </div>
 <div class="section level2">
@@ -146,7 +149,7 @@
 <h2 id="big-data-with-mori">Big data with mori<a class="anchor" aria-label="anchor" href="#big-data-with-mori"></a>
 </h2>
 <p>An object you pass through <code><a href="https://mori.r-lib.org/reference/share.html" class="external-link">mori::share()</a></code>, or any large object when <code>share = TRUE</code>, reaches the workers as a reference of about 170 bytes instead of a full copy. Workers keep the mapping between loops, so later loops over the same data don’t read it in again.</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/pkg/foreach/man/foreach.html" class="external-link">foreach</a></span><span class="op">(</span>j <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">64</span>, .combine <span class="op">=</span> <span class="va">c</span>, .options.mizu <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>share <span class="op">=</span> <span class="cn">TRUE</span>, worker_copy <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/pkg/foreach/man/foreach.html" class="external-link">%dopar%</a></span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">bigmat</span><span class="op">[</span>, <span class="va">j</span><span class="op">]</span><span class="op">)</span></span></code></pre></div>
 <p>With <code>share = TRUE</code> the data stays zero-copy in the workers, even when the loop body subsets it with <code>[</code>. Subsetting shared data is slower than subsetting a plain vector, though: <code>worker_copy = TRUE</code> makes one plain copy per worker, which made the loop above 1.3 to 1.7 times faster in the <a href="https://sol-eng.github.io/doMizu/articles/benchmarks.html">benchmarks</a>, for the price of that copy. If memory matters more than speed, or your loop body only uses functions such as <code><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum()</a></code> that read the data without copying it, leave <code>worker_copy</code> off. (Base R’s <code><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums()</a></code> copies shared data either way.)</p>
@@ -234,6 +237,7 @@
 <h2 data-toc-skip>Developers</h2>
 <ul class="list-unstyled">
 <li>Michael Mayer <br><small class="roles"> Author, maintainer </small>   </li>
+<li>Posit Software, PBC <br><small class="roles"> Copyright holder, funder </small>  <a href="https://ror.org/03wc8by49" class="external-link"><img src="https://raw.githubusercontent.com/ror-community/ror-logos/main/ror-icon-rgb.svg" class="ror" alt="ROR"></a> </li>
 </ul>
 </div>
 
@@ -249,7 +253,7 @@
 
 
     <footer><div class="pkgdown-footer-left">
-  <p>Developed by Michael Mayer.</p>
+  <p>Developed by Michael Mayer, Posit Software, PBC.</p>
 </div>
 
 <div class="pkgdown-footer-right">
