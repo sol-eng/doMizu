@@ -1,6 +1,6 @@
 Package: doMizu
 Title: Foreach Parallel Adaptor for 'mizu'
-Version: 0.0.0.9000
+Version: 0.1.0
 Authors@R:
     person("Michael", "Mayer", , "michael.mayer@posit.co", role = c("aut", "cre"))
 Description: Provides a parallel backend for the '%dopar%' function of the

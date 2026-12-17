@@ -1,4 +1,4 @@
-# doMizu 0.0.0.9000
+# doMizu 0.1.0
 
 * Initial version: a foreach `%dopar%` backend for mizu worker pools, with automatic export of globals, reproducible per-iteration random number streams, and zero-copy big data via mori.
 * New `vignette("benchmarks")` compares doMizu with doMC on loops of different grain, across 1 to 8 workers, and for large exported data.
